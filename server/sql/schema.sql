@@ -170,3 +170,37 @@ CREATE TABLE IF NOT EXISTS favorites (
   model_id    VARCHAR(64)  NOT NULL,
   created_at  TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
+
+-- 三维网格资产元数据：大文件（STL/bin）存前端静态目录，库里只存引用与几何统计。
+CREATE TABLE IF NOT EXISTS model_assets (
+  id           VARCHAR(64)  PRIMARY KEY,
+  code         VARCHAR(64)  NOT NULL,
+  kind         VARCHAR(32)  NOT NULL DEFAULT 'part'
+    CHECK (kind IN ('base', 'trial', 'part')),
+  name         VARCHAR(255) NOT NULL DEFAULT '',
+  mesh_url     VARCHAR(255) NOT NULL DEFAULT '',
+  vertices     INTEGER      NOT NULL DEFAULT 0,
+  triangles    INTEGER      NOT NULL DEFAULT 0,
+  volume_cm3   NUMERIC(10,3) NOT NULL DEFAULT 0,
+  size_mm      VARCHAR(64)  NOT NULL DEFAULT '',
+  angle        NUMERIC(8,2) NOT NULL DEFAULT 0,
+  source       VARCHAR(128) NOT NULL DEFAULT '',
+  created_at   TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+);
+
+-- 切片/轨迹结果元数据：轨迹 JSON 本体走前端静态目录，库里存统计、配准与状态。
+CREATE TABLE IF NOT EXISTS slice_jobs (
+  id            VARCHAR(64)  PRIMARY KEY,
+  label         VARCHAR(255) NOT NULL DEFAULT '',
+  version       VARCHAR(64)  NOT NULL DEFAULT '',
+  trace_url     VARCHAR(255) NOT NULL DEFAULT '',
+  edge_url      VARCHAR(255) NOT NULL DEFAULT '',
+  registration  JSONB        NULL,
+  stats         JSONB        NULL,
+  sampled       INTEGER      NOT NULL DEFAULT 0,
+  unsupported   INTEGER      NOT NULL DEFAULT 0,
+  usable        INTEGER      NOT NULL DEFAULT 0,
+  machine_ready BOOLEAN      NOT NULL DEFAULT FALSE,
+  warnings      JSONB        NULL,
+  created_at    TIMESTAMPTZ  NOT NULL DEFAULT NOW()
+);

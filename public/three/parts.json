@@ -1,0 +1,1296 @@
+{
+  "model_axes_mm": [
+    95.0,
+    110.0,
+    112.0
+  ],
+  "outer_min_radius_analytic_bound_mm": 80.58035714285714,
+  "inner_min_radius_analytic_bound_mm": 78.78035714285714,
+  "inner_max_principal_curvature_bound_mm^-1": 0.01269351950495274,
+  "seam_coincidence_max_mm": 3.733530214994462e-14,
+  "sampled_upper_head_radial_clearance_min_mm": 1.2960859380705614,
+  "parts": [
+    {
+      "id": "H01A_左后侧",
+      "vertices": 2888,
+      "triangles": 5772,
+      "edge_nonmanifold": 0,
+      "winding_errors": 0,
+      "closed": true,
+      "volume_cm3": 3.96,
+      "size_mm": [
+        70.7,
+        37.86,
+        44.96
+      ],
+      "min_broad_face_angle_to_bed_deg": 78.1,
+      "print_bbox_mm": [
+        79.61,
+        14.63,
+        47.72
+      ],
+      "print_basis_columns_in_assembly_xyz": [
+        [
+          -0.91212398,
+          0.382501645,
+          0.147384996
+        ],
+        [
+          0.391653579,
+          0.919330359,
+          0.037936336
+        ],
+        [
+          -0.12098479,
+          0.092326503,
+          -0.988351404
+        ]
+      ],
+      "print_origin_shift_mm": [
+        -32.608523,
+        102.517642,
+        -26.359023
+      ]
+    },
+    {
+      "id": "H01B_左后侧",
+      "vertices": 2960,
+      "triangles": 5916,
+      "edge_nonmanifold": 0,
+      "winding_errors": 0,
+      "closed": true,
+      "volume_cm3": 11.301,
+      "size_mm": [
+        57.45,
+        104.57,
+        77.83
+      ],
+      "min_broad_face_angle_to_bed_deg": 71.6,
+      "print_bbox_mm": [
+        114.89,
+        22.75,
+        79.33
+      ],
+      "print_basis_columns_in_assembly_xyz": [
+        [
+          0.348038613,
+          0.906874479,
+          -0.237587466
+        ],
+        [
+          -0.931464736,
+          0.363179632,
+          0.021771537
+        ],
+        [
+          0.10603098,
+          0.213727011,
+          0.971122132
+        ]
+      ],
+      "print_origin_shift_mm": [
+        -80.28607,
+        78.815068,
+        -32.496561
+      ]
+    },
+    {
+      "id": "H01C_左后侧",
+      "vertices": 2960,
+      "triangles": 5916,
+      "edge_nonmanifold": 0,
+      "winding_errors": 0,
+      "closed": true,
+      "volume_cm3": 10.739,
+      "size_mm": [
+        41.79,
+        83.43,
+        80.32
+      ],
+      "min_broad_face_angle_to_bed_deg": 70.6,
+      "print_bbox_mm": [
+        89.56,
+        19.05,
+        81.15
+      ],
+      "print_basis_columns_in_assembly_xyz": [
+        [
+          -0.34464628,
+          0.906836587,
+          -0.242623877
+        ],
+        [
+          -0.938721125,
+          -0.33421124,
+          0.08429411
+        ],
+        [
+          -0.004646643,
+          0.256807811,
+          0.966451322
+        ]
+      ],
+      "print_origin_shift_mm": [
+        -48.412215,
+        75.586517,
+        -32.471312
+      ]
+    },
+    {
+      "id": "H02A_左后脑",
+      "vertices": 2888,
+      "triangles": 5772,
+      "edge_nonmanifold": 0,
+      "winding_errors": 0,
+      "closed": true,
+      "volume_cm3": 5.183,
+      "size_mm": [
+        68.8,
+        44.5,
+        65.5
+      ],
+      "min_broad_face_angle_to_bed_deg": 74.4,
+      "print_bbox_mm": [
+        88.73,
+        16.07,
+        60.88
+      ],
+      "print_basis_columns_in_assembly_xyz": [
+        [
+          -0.802275635,
+          0.404066151,
+          -0.439413645
+        ],
+        [
+          0.441787071,
+          0.896935811,
+          0.018175126
+        ],
+        [
+          0.401469788,
+          -0.179545806,
+          -0.898100948
+        ]
+      ],
+      "print_origin_shift_mm": [
+        -35.711211,
+        100.660097,
+        -21.427727
+      ]
+    },
+    {
+      "id": "H02B_左后脑",
+      "vertices": 2960,
+      "triangles": 5916,
+      "edge_nonmanifold": 0,
+      "winding_errors": 0,
+      "closed": true,
+      "volume_cm3": 8.962,
+      "size_mm": [
+        47.94,
+        69.58,
+        76.82
+      ],
+      "min_broad_face_angle_to_bed_deg": 71.4,
+      "print_bbox_mm": [
+        80.82,
+        14.68,
+        74.78
+      ],
+      "print_basis_columns_in_assembly_xyz": [
+        [
+          0.401474336,
+          0.847971015,
+          -0.346068656
+        ],
+        [
+          0.036024505,
+          0.362944587,
+          0.931114097
+        ],
+        [
+          0.915161512,
+          -0.386285366,
+          0.115165201
+        ]
+      ],
+      "print_origin_shift_mm": [
+        -52.16779,
+        88.727579,
+        -19.624926
+      ]
+    },
+    {
+      "id": "H02C_左后脑",
+      "vertices": 2960,
+      "triangles": 5916,
+      "edge_nonmanifold": 0,
+      "winding_errors": 0,
+      "closed": true,
+      "volume_cm3": 11.687,
+      "size_mm": [
+        47.72,
+        86.63,
+        80.78
+      ],
+      "min_broad_face_angle_to_bed_deg": 69.9,
+      "print_bbox_mm": [
+        90.31,
+        15.8,
+        81.43
+      ],
+      "print_basis_columns_in_assembly_xyz": [
+        [
+          -0.221056874,
+          0.883073402,
+          0.413902435
+        ],
+        [
+          -0.957158501,
+          -0.277836735,
+          0.081574211
+        ],
+        [
+          0.187033318,
+          -0.378137694,
+          0.906658934
+        ]
+      ],
+      "print_origin_shift_mm": [
+        -49.805188,
+        80.241676,
+        -50.733775
+      ]
+    },
+    {
+      "id": "H03A_后脑左",
+      "vertices": 2888,
+      "triangles": 5772,
+      "edge_nonmanifold": 0,
+      "winding_errors": 0,
+      "closed": true,
+      "volume_cm3": 3.115,
+      "size_mm": [
+        47.43,
+        40.79,
+        67.76
+      ],
+      "min_broad_face_angle_to_bed_deg": 75.0,
+      "print_bbox_mm": [
+        88.54,
+        18.7,
+        42.8
+      ],
+      "print_basis_columns_in_assembly_xyz": [
+        [
+          0.429189634,
+          0.141803945,
+          0.892013396
+        ],
+        [
+          -0.331042441,
+          0.943570231,
+          0.009280133
+        ],
+        [
+          -0.840361327,
+          -0.299277229,
+          0.451913687
+        ]
+      ],
+      "print_origin_shift_mm": [
+        -39.725093,
+        100.628108,
+        -29.349611
+      ]
+    },
+    {
+      "id": "H03B_后脑左",
+      "vertices": 2960,
+      "triangles": 5916,
+      "edge_nonmanifold": 0,
+      "winding_errors": 0,
+      "closed": true,
+      "volume_cm3": 10.946,
+      "size_mm": [
+        61.77,
+        102.86,
+        51.91
+      ],
+      "min_broad_face_angle_to_bed_deg": 67.3,
+      "print_bbox_mm": [
+        113.76,
+        18.81,
+        67.36
+      ],
+      "print_basis_columns_in_assembly_xyz": [
+        [
+          -0.13055033,
+          0.362967811,
+          -0.922610958
+        ],
+        [
+          0.909840908,
+          0.413565367,
+          0.033958934
+        ],
+        [
+          0.393885939,
+          -0.834995842,
+          -0.384234058
+        ]
+      ],
+      "print_origin_shift_mm": [
+        -46.913437,
+        94.884752,
+        -23.826553
+      ]
+    },
+    {
+      "id": "H03C_后脑左",
+      "vertices": 2960,
+      "triangles": 5916,
+      "edge_nonmanifold": 0,
+      "winding_errors": 0,
+      "closed": true,
+      "volume_cm3": 8.445,
+      "size_mm": [
+        62.08,
+        83.64,
+        51.7
+      ],
+      "min_broad_face_angle_to_bed_deg": 67.8,
+      "print_bbox_mm": [
+        68.71,
+        18.89,
+        86.36
+      ],
+      "print_basis_columns_in_assembly_xyz": [
+        [
+          0.924897831,
+          0.372891137,
+          0.074271143
+        ],
+        [
+          0.078622676,
+          -0.378687561,
+          0.922179053
+        ],
+        [
+          0.371997953,
+          -0.84708201,
+          -0.379565003
+        ]
+      ],
+      "print_origin_shift_mm": [
+        -41.765683,
+        86.820545,
+        -33.710214
+      ]
+    },
+    {
+      "id": "H04A_后脑右",
+      "vertices": 2888,
+      "triangles": 5772,
+      "edge_nonmanifold": 0,
+      "winding_errors": 0,
+      "closed": true,
+      "volume_cm3": 4.04,
+      "size_mm": [
+        45.7,
+        38.5,
+        77.18
+      ],
+      "min_broad_face_angle_to_bed_deg": 75.3,
+      "print_bbox_mm": [
+        89.44,
+        14.09,
+        42.53
+      ],
+      "print_basis_columns_in_assembly_xyz": [
+        [
+          0.414727167,
+          -0.157406941,
+          -0.89622789
+        ],
+        [
+          0.378854882,
+          0.925367717,
+          0.012789281
+        ],
+        [
+          0.827327236,
+          -0.344844374,
+          0.443409521
+        ]
+      ],
+      "print_origin_shift_mm": [
+        -43.977569,
+        105.050153,
+        -28.43565
+      ]
+    },
+    {
+      "id": "H04B_后脑右",
+      "vertices": 2960,
+      "triangles": 5916,
+      "edge_nonmanifold": 0,
+      "winding_errors": 0,
+      "closed": true,
+      "volume_cm3": 9.09,
+      "size_mm": [
+        61.94,
+        89.08,
+        49.95
+      ],
+      "min_broad_face_angle_to_bed_deg": 67.3,
+      "print_bbox_mm": [
+        99.61,
+        19.63,
+        67.6
+      ],
+      "print_basis_columns_in_assembly_xyz": [
+        [
+          -0.129361361,
+          -0.363893773,
+          0.92241366
+        ],
+        [
+          -0.917381491,
+          0.397024939,
+          0.027971382
+        ],
+        [
+          -0.376399838,
+          -0.842586803,
+          -0.385189098
+        ]
+      ],
+      "print_origin_shift_mm": [
+        -64.860102,
+        93.925953,
+        -24.072841
+      ]
+    },
+    {
+      "id": "H04C_后脑右",
+      "vertices": 2960,
+      "triangles": 5916,
+      "edge_nonmanifold": 0,
+      "winding_errors": 0,
+      "closed": true,
+      "volume_cm3": 9.372,
+      "size_mm": [
+        62.07,
+        82.85,
+        52.07
+      ],
+      "min_broad_face_angle_to_bed_deg": 67.1,
+      "print_bbox_mm": [
+        89.74,
+        16.0,
+        67.98
+      ],
+      "print_basis_columns_in_assembly_xyz": [
+        [
+          -0.095475566,
+          -0.377022266,
+          -0.921270116
+        ],
+        [
+          0.937014804,
+          -0.346422359,
+          0.044663257
+        ],
+        [
+          -0.335987609,
+          -0.858979488,
+          0.386350315
+        ]
+      ],
+      "print_origin_shift_mm": [
+        -36.762826,
+        90.030746,
+        -43.101539
+      ]
+    },
+    {
+      "id": "H05A_右后脑",
+      "vertices": 2888,
+      "triangles": 5772,
+      "edge_nonmanifold": 0,
+      "winding_errors": 0,
+      "closed": true,
+      "volume_cm3": 5.183,
+      "size_mm": [
+        69.63,
+        42.19,
+        63.01
+      ],
+      "min_broad_face_angle_to_bed_deg": 75.0,
+      "print_bbox_mm": [
+        86.94,
+        13.86,
+        58.35
+      ],
+      "print_basis_columns_in_assembly_xyz": [
+        [
+          -0.80445456,
+          -0.404421375,
+          0.435081846
+        ],
+        [
+          -0.441248281,
+          0.897202114,
+          0.018119627
+        ],
+        [
+          -0.397684316,
+          -0.1774027,
+          -0.900208568
+        ]
+      ],
+      "print_origin_shift_mm": [
+        -52.949794,
+        102.865044,
+        -19.988011
+      ]
+    },
+    {
+      "id": "H05B_右后脑",
+      "vertices": 2960,
+      "triangles": 5916,
+      "edge_nonmanifold": 0,
+      "winding_errors": 0,
+      "closed": true,
+      "volume_cm3": 8.961,
+      "size_mm": [
+        49.84,
+        77.93,
+        77.47
+      ],
+      "min_broad_face_angle_to_bed_deg": 69.9,
+      "print_bbox_mm": [
+        82.75,
+        16.43,
+        81.17
+      ],
+      "print_basis_columns_in_assembly_xyz": [
+        [
+          -0.32946607,
+          -0.848203915,
+          0.414731512
+        ],
+        [
+          -0.931790563,
+          0.362989916,
+          0.002160659
+        ],
+        [
+          -0.152376036,
+          -0.385731045,
+          -0.909941265
+        ]
+      ],
+      "print_origin_shift_mm": [
+        -60.96995,
+        86.97083,
+        -29.600755
+      ]
+    },
+    {
+      "id": "H05C_右后脑",
+      "vertices": 2960,
+      "triangles": 5916,
+      "edge_nonmanifold": 0,
+      "winding_errors": 0,
+      "closed": true,
+      "volume_cm3": 11.692,
+      "size_mm": [
+        47.99,
+        88.97,
+        80.9
+      ],
+      "min_broad_face_angle_to_bed_deg": 69.9,
+      "print_bbox_mm": [
+        93.31,
+        15.14,
+        81.29
+      ],
+      "print_basis_columns_in_assembly_xyz": [
+        [
+          -0.221674239,
+          -0.882943896,
+          -0.413848533
+        ],
+        [
+          0.956666406,
+          -0.279098683,
+          0.083025982
+        ],
+        [
+          -0.188811864,
+          -0.377510267,
+          0.906551752
+        ]
+      ],
+      "print_origin_shift_mm": [
+        -41.672925,
+        80.889639,
+        -50.732816
+      ]
+    },
+    {
+      "id": "H06A_右后侧",
+      "vertices": 2888,
+      "triangles": 5772,
+      "edge_nonmanifold": 0,
+      "winding_errors": 0,
+      "closed": true,
+      "volume_cm3": 3.399,
+      "size_mm": [
+        65.17,
+        31.51,
+        59.51
+      ],
+      "min_broad_face_angle_to_bed_deg": 74.5,
+      "print_bbox_mm": [
+        66.97,
+        13.99,
+        62.15
+      ],
+      "print_basis_columns_in_assembly_xyz": [
+        [
+          0.89494564,
+          -0.339427023,
+          0.289588668
+        ],
+        [
+          0.352762992,
+          0.935689833,
+          0.006542773
+        ],
+        [
+          -0.273185967,
+          0.096300739,
+          0.957128829
+        ]
+      ],
+      "print_origin_shift_mm": [
+        -24.633618,
+        103.757062,
+        -25.451273
+      ]
+    },
+    {
+      "id": "H06B_右后侧",
+      "vertices": 2960,
+      "triangles": 5916,
+      "edge_nonmanifold": 0,
+      "winding_errors": 0,
+      "closed": true,
+      "volume_cm3": 15.793,
+      "size_mm": [
+        56.24,
+        106.25,
+        87.17
+      ],
+      "min_broad_face_angle_to_bed_deg": 66.7,
+      "print_bbox_mm": [
+        114.64,
+        19.02,
+        95.66
+      ],
+      "print_basis_columns_in_assembly_xyz": [
+        [
+          0.328359821,
+          -0.888128183,
+          0.32157139
+        ],
+        [
+          0.914560109,
+          0.38405188,
+          0.126822552
+        ],
+        [
+          -0.23613478,
+          0.252452935,
+          0.938353815
+        ]
+      ],
+      "print_origin_shift_mm": [
+        -42.985082,
+        83.317136,
+        -38.806909
+      ]
+    },
+    {
+      "id": "H06C_右后侧",
+      "vertices": 2960,
+      "triangles": 5916,
+      "edge_nonmanifold": 0,
+      "winding_errors": 0,
+      "closed": true,
+      "volume_cm3": 9.819,
+      "size_mm": [
+        37.88,
+        111.65,
+        88.86
+      ],
+      "min_broad_face_angle_to_bed_deg": 67.9,
+      "print_bbox_mm": [
+        111.77,
+        35.34,
+        92.18
+      ],
+      "print_basis_columns_in_assembly_xyz": [
+        [
+          0.317929724,
+          -0.900082171,
+          -0.297947605
+        ],
+        [
+          -0.934287327,
+          -0.350894927,
+          0.063086781
+        ],
+        [
+          -0.16133159,
+          0.258311509,
+          -0.952495293
+        ]
+      ],
+      "print_origin_shift_mm": [
+        -74.068614,
+        59.322229,
+        -53.219905
+      ]
+    },
+    {
+      "id": "H07A_右侧长刘海",
+      "vertices": 2888,
+      "triangles": 5772,
+      "edge_nonmanifold": 0,
+      "winding_errors": 0,
+      "closed": true,
+      "volume_cm3": 1.466,
+      "size_mm": [
+        39.6,
+        25.29,
+        63.97
+      ],
+      "min_broad_face_angle_to_bed_deg": 82.7,
+      "print_bbox_mm": [
+        70.13,
+        8.72,
+        24.43
+      ],
+      "print_basis_columns_in_assembly_xyz": [
+        [
+          0.560757515,
+          -0.218934726,
+          0.798510234
+        ],
+        [
+          0.332891443,
+          0.942642179,
+          0.024678117
+        ],
+        [
+          -0.758112324,
+          0.251978785,
+          0.601475183
+        ]
+      ],
+      "print_origin_shift_mm": [
+        -30.187366,
+        110.165348,
+        -2.313999
+      ]
+    },
+    {
+      "id": "H07B_右侧长刘海",
+      "vertices": 2960,
+      "triangles": 5916,
+      "edge_nonmanifold": 0,
+      "winding_errors": 0,
+      "closed": true,
+      "volume_cm3": 3.723,
+      "size_mm": [
+        39.97,
+        56.53,
+        55.32
+      ],
+      "min_broad_face_angle_to_bed_deg": 77.9,
+      "print_bbox_mm": [
+        69.43,
+        9.0,
+        39.24
+      ],
+      "print_basis_columns_in_assembly_xyz": [
+        [
+          0.323002,
+          -0.490526637,
+          0.809353647
+        ],
+        [
+          0.820109574,
+          0.571880713,
+          0.019306381
+        ],
+        [
+          -0.472324035,
+          0.657522675,
+          0.587004205
+        ]
+      ],
+      "print_origin_shift_mm": [
+        -21.404115,
+        104.196992,
+        -5.383336
+      ]
+    },
+    {
+      "id": "H07C_右侧长刘海",
+      "vertices": 2960,
+      "triangles": 5916,
+      "edge_nonmanifold": 0,
+      "winding_errors": 0,
+      "closed": true,
+      "volume_cm3": 4.605,
+      "size_mm": [
+        38.65,
+        68.21,
+        32.38
+      ],
+      "min_broad_face_angle_to_bed_deg": 77.8,
+      "print_bbox_mm": [
+        73.53,
+        9.65,
+        41.55
+      ],
+      "print_basis_columns_in_assembly_xyz": [
+        [
+          -0.151443701,
+          -0.630362045,
+          -0.761385906
+        ],
+        [
+          -0.984067412,
+          0.023563936,
+          0.176227324
+        ],
+        [
+          -0.093145768,
+          0.775943576,
+          -0.623887356
+        ]
+      ],
+      "print_origin_shift_mm": [
+        -49.634142,
+        96.153421,
+        -33.247181
+      ]
+    },
+    {
+      "id": "H08A_遮眼刘海外侧",
+      "vertices": 2888,
+      "triangles": 5772,
+      "edge_nonmanifold": 0,
+      "winding_errors": 0,
+      "closed": true,
+      "volume_cm3": 1.396,
+      "size_mm": [
+        23.46,
+        26.48,
+        71.04
+      ],
+      "min_broad_face_angle_to_bed_deg": 82.9,
+      "print_bbox_mm": [
+        74.54,
+        8.94,
+        20.59
+      ],
+      "print_basis_columns_in_assembly_xyz": [
+        [
+          0.204942222,
+          -0.107241103,
+          0.972881304
+        ],
+        [
+          0.328724826,
+          0.943784882,
+          0.034786294
+        ],
+        [
+          -0.921921187,
+          0.312681057,
+          0.228674183
+        ]
+      ],
+      "print_origin_shift_mm": [
+        -35.090566,
+        110.534321,
+        -4.849304
+      ]
+    },
+    {
+      "id": "H08B_遮眼刘海外侧",
+      "vertices": 2960,
+      "triangles": 5916,
+      "edge_nonmanifold": 0,
+      "winding_errors": 0,
+      "closed": true,
+      "volume_cm3": 2.963,
+      "size_mm": [
+        30.67,
+        54.09,
+        42.64
+      ],
+      "min_broad_face_angle_to_bed_deg": 79.1,
+      "print_bbox_mm": [
+        66.39,
+        7.67,
+        30.96
+      ],
+      "print_basis_columns_in_assembly_xyz": [
+        [
+          0.091319892,
+          -0.181594697,
+          0.979124121
+        ],
+        [
+          0.816766792,
+          0.576151695,
+          0.030679499
+        ],
+        [
+          -0.569695256,
+          0.796914418,
+          0.200934629
+        ]
+      ],
+      "print_origin_shift_mm": [
+        -26.474319,
+        108.909636,
+        -9.253102
+      ]
+    },
+    {
+      "id": "H08C_遮眼刘海外侧",
+      "vertices": 2960,
+      "triangles": 5916,
+      "edge_nonmanifold": 0,
+      "winding_errors": 0,
+      "closed": true,
+      "volume_cm3": 3.905,
+      "size_mm": [
+        42.51,
+        72.62,
+        18.83
+      ],
+      "min_broad_face_angle_to_bed_deg": 78.7,
+      "print_bbox_mm": [
+        79.13,
+        10.53,
+        34.88
+      ],
+      "print_basis_columns_in_assembly_xyz": [
+        [
+          -0.244912955,
+          -0.284428268,
+          -0.926886296
+        ],
+        [
+          -0.967448912,
+          0.008863023,
+          0.252911148
+        ],
+        [
+          -0.063720065,
+          0.958656355,
+          -0.277340488
+        ]
+      ],
+      "print_origin_shift_mm": [
+        -51.65941,
+        100.276662,
+        -21.843216
+      ]
+    },
+    {
+      "id": "H09A_遮眼刘海内侧",
+      "vertices": 2888,
+      "triangles": 5772,
+      "edge_nonmanifold": 0,
+      "winding_errors": 0,
+      "closed": true,
+      "volume_cm3": 1.512,
+      "size_mm": [
+        20.72,
+        29.57,
+        74.22
+      ],
+      "min_broad_face_angle_to_bed_deg": 83.2,
+      "print_bbox_mm": [
+        79.76,
+        9.97,
+        19.27
+      ],
+      "print_basis_columns_in_assembly_xyz": [
+        [
+          -0.152329297,
+          0.020573389,
+          0.988115642
+        ],
+        [
+          0.331163015,
+          0.94305037,
+          0.031417464
+        ],
+        [
+          -0.931196458,
+          0.332013156,
+          -0.150467345
+        ]
+      ],
+      "print_origin_shift_mm": [
+        -40.022282,
+        109.671024,
+        -11.571544
+      ]
+    },
+    {
+      "id": "H09B_遮眼刘海内侧",
+      "vertices": 2960,
+      "triangles": 5916,
+      "edge_nonmanifold": 0,
+      "winding_errors": 0,
+      "closed": true,
+      "volume_cm3": 2.331,
+      "size_mm": [
+        30.0,
+        64.6,
+        62.06
+      ],
+      "min_broad_face_angle_to_bed_deg": 80.1,
+      "print_bbox_mm": [
+        86.38,
+        15.79,
+        28.12
+      ],
+      "print_basis_columns_in_assembly_xyz": [
+        [
+          -0.117722145,
+          0.129951769,
+          0.984507001
+        ],
+        [
+          0.79448617,
+          0.607100282,
+          0.014865167
+        ],
+        [
+          -0.595762723,
+          0.783927156,
+          -0.174714031
+        ]
+      ],
+      "print_origin_shift_mm": [
+        -25.678458,
+        101.282578,
+        -18.742652
+      ]
+    },
+    {
+      "id": "H09C_遮眼刘海内侧",
+      "vertices": 2960,
+      "triangles": 5916,
+      "edge_nonmanifold": 0,
+      "winding_errors": 0,
+      "closed": true,
+      "volume_cm3": 3.579,
+      "size_mm": [
+        41.8,
+        119.18,
+        45.99
+      ],
+      "min_broad_face_angle_to_bed_deg": 79.5,
+      "print_bbox_mm": [
+        125.61,
+        36.71,
+        31.79
+      ],
+      "print_basis_columns_in_assembly_xyz": [
+        [
+          -0.251072845,
+          0.112637421,
+          -0.961392343
+        ],
+        [
+          -0.960393419,
+          0.095022848,
+          0.261944916
+        ],
+        [
+          0.120859039,
+          0.989082135,
+          0.084318581
+        ]
+      ],
+      "print_origin_shift_mm": [
+        -88.227128,
+        76.018527,
+        -9.684288
+      ]
+    },
+    {
+      "id": "H10A_左侧短刘海",
+      "vertices": 2888,
+      "triangles": 5772,
+      "edge_nonmanifold": 0,
+      "winding_errors": 0,
+      "closed": true,
+      "volume_cm3": 1.209,
+      "size_mm": [
+        38.29,
+        16.99,
+        44.21
+      ],
+      "min_broad_face_angle_to_bed_deg": 80.7,
+      "print_bbox_mm": [
+        53.94,
+        8.16,
+        28.44
+      ],
+      "print_basis_columns_in_assembly_xyz": [
+        [
+          -0.649145589,
+          0.126436657,
+          0.750082513
+        ],
+        [
+          0.216968532,
+          0.975901204,
+          0.02327008
+        ],
+        [
+          -0.729064236,
+          0.177849972,
+          -0.660934737
+        ]
+      ],
+      "print_origin_shift_mm": [
+        -27.906661,
+        111.443043,
+        -20.619056
+      ]
+    },
+    {
+      "id": "H10B_左侧短刘海",
+      "vertices": 2960,
+      "triangles": 5916,
+      "edge_nonmanifold": 0,
+      "winding_errors": 0,
+      "closed": true,
+      "volume_cm3": 4.268,
+      "size_mm": [
+        68.47,
+        94.5,
+        35.29
+      ],
+      "min_broad_face_angle_to_bed_deg": 79.0,
+      "print_bbox_mm": [
+        113.58,
+        39.36,
+        39.65
+      ],
+      "print_basis_columns_in_assembly_xyz": [
+        [
+          -0.758228289,
+          0.422987496,
+          0.496156669
+        ],
+        [
+          0.593681119,
+          0.762479792,
+          0.257230043
+        ],
+        [
+          -0.269504342,
+          0.489597942,
+          -0.829253439
+        ]
+      ],
+      "print_origin_shift_mm": [
+        -65.903347,
+        76.230244,
+        -23.034722
+      ]
+    },
+    {
+      "id": "H10C_左侧短刘海",
+      "vertices": 2960,
+      "triangles": 5916,
+      "edge_nonmanifold": 0,
+      "winding_errors": 0,
+      "closed": true,
+      "volume_cm3": 4.752,
+      "size_mm": [
+        60.76,
+        138.33,
+        26.02
+      ],
+      "min_broad_face_angle_to_bed_deg": 78.7,
+      "print_bbox_mm": [
+        139.81,
+        43.17,
+        40.63
+      ],
+      "print_basis_columns_in_assembly_xyz": [
+        [
+          -0.56627774,
+          0.615055939,
+          0.548667215
+        ],
+        [
+          0.823050742,
+          0.386616214,
+          0.416071362
+        ],
+        [
+          0.043783521,
+          0.687192909,
+          -0.725154404
+        ]
+      ],
+      "print_origin_shift_mm": [
+        -66.672093,
+        66.272064,
+        -32.083014
+      ]
+    }
+  ],
+  "trial": {
+    "id": "T01_弧形发束",
+    "vertices": 16936,
+    "triangles": 33868,
+    "edge_nonmanifold": 0,
+    "winding_errors": 0,
+    "closed": true,
+    "volume_cm3": 3.336,
+    "size_mm": [
+      37.09,
+      63.84,
+      34.08
+    ],
+    "min_broad_face_angle_to_bed_deg": 45.2,
+    "print_bbox_mm": [
+      37.09,
+      34.08,
+      63.84
+    ],
+    "radius_bound_mm": 78.78,
+    "sampled_min_radius_mm": 78.8
+  }
+}

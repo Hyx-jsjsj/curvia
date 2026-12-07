@@ -1,7 +1,7 @@
 import { getPool, countRows } from "./db.js";
 import {
   USERS, ADMIN, PROFILES, PROJECTS, CART, ORDER, COMMUNITY, DEVICES, TASKS, RISKS,
-  TRIAL_PART, SURFACE_RULE, CURRENT_PROJECT, FAVORITES,
+  TRIAL_PART, SURFACE_RULE, CURRENT_PROJECT, FAVORITES, ASSET_BASE, ASSET_TRIAL, SLICE_JOB,
 } from "./seed-data.js";
 import { SLICE_PARTS } from "./slice-parts.js";
 
@@ -139,6 +139,46 @@ export async function seedIfEmpty() {
         CURRENT_PROJECT.version, CURRENT_PROJECT.source, CURRENT_PROJECT.refImage, CURRENT_PROJECT.modelImage,
         CURRENT_PROJECT.partitionImage, CURRENT_PROJECT.trialImage, CURRENT_PROJECT.trialSideImage,
         CURRENT_PROJECT.sliceLabel, CURRENT_PROJECT.material, CURRENT_PROJECT.partCount, CURRENT_PROJECT.eta,
+      ],
+    );
+  }
+
+  if ((await countRows("model_assets")) === 0) {
+    const partAssets = SLICE_PARTS.map((p) => {
+      const prefix = p.id.split("_")[0];
+      return {
+        id: `asset-${prefix}`,
+        code: prefix,
+        kind: "part",
+        name: `${p.region} · ${p.segment}`,
+        meshUrl: `/three/${prefix}.stl`,
+        vertices: 0,
+        triangles: 0,
+        volumeCm3: p.volume,
+        sizeMm: p.size,
+        angle: p.angle,
+        source: "主体分片 · 离线轻量网格",
+      };
+    });
+    const assets = [ASSET_BASE, ASSET_TRIAL, ...partAssets];
+    await bulkInsert(
+      "model_assets",
+      ["id", "code", "kind", "name", "mesh_url", "vertices", "triangles", "volume_cm3", "size_mm", "angle", "source"],
+      assets,
+      (a) => [a.id, a.code, a.kind, a.name, a.meshUrl, a.vertices, a.triangles, a.volumeCm3, a.sizeMm, a.angle, a.source],
+    );
+  }
+
+  if ((await countRows("slice_jobs")) === 0) {
+    await db.query(
+      `INSERT INTO slice_jobs
+        (id, label, version, trace_url, edge_url, registration, stats, sampled, unsupported, usable, machine_ready, warnings)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
+      [
+        SLICE_JOB.id, SLICE_JOB.label, SLICE_JOB.version, SLICE_JOB.traceUrl, SLICE_JOB.edgeUrl,
+        JSON.stringify(SLICE_JOB.registration), JSON.stringify(SLICE_JOB.stats),
+        SLICE_JOB.sampled, SLICE_JOB.unsupported, SLICE_JOB.usable, SLICE_JOB.machineReady,
+        JSON.stringify(SLICE_JOB.warnings),
       ],
     );
   }

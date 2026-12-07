@@ -7,7 +7,7 @@ import { seedIfEmpty } from "./seed.js";
 import {
   mapProfile, mapProject, mapCart, mapOrder, mapCommunity, mapDevice,
   mapTask, mapRisk, mapSlicePart, mapTrialPart, mapSurfaceRule, mapCurrentProject,
-  mapUser, mapFavorite, parseJson,
+  mapUser, mapFavorite, parseJson, mapModelAsset, mapSliceJob,
 } from "./mappers.js";
 
 const app = express();
@@ -174,6 +174,26 @@ app.get("/api/current-project", async (_req, res, next) => {
   try {
     const rows = await query("SELECT * FROM current_project LIMIT 1");
     res.json(rows[0] ? mapCurrentProject(rows[0]) : null);
+  } catch (e) { next(e); }
+});
+
+app.get("/api/model-assets", async (req, res, next) => {
+  try {
+    const kind = req.query.kind;
+    if (kind) {
+      const rows = await query("SELECT * FROM model_assets WHERE kind = $1 ORDER BY code", [kind]);
+      res.json(rows.map(mapModelAsset));
+    } else {
+      const rows = await query("SELECT * FROM model_assets ORDER BY kind, code");
+      res.json(rows.map(mapModelAsset));
+    }
+  } catch (e) { next(e); }
+});
+
+app.get("/api/slice-jobs/latest", async (_req, res, next) => {
+  try {
+    const rows = await query("SELECT * FROM slice_jobs ORDER BY created_at DESC LIMIT 1");
+    res.json(rows[0] ? mapSliceJob(rows[0]) : null);
   } catch (e) { next(e); }
 });
 

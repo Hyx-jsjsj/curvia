@@ -205,3 +205,61 @@ export const CURRENT_PROJECT = {
   partCount: 30,
   eta: "96 小时",
 };
+
+// 三维网格资产：大文件存前端 /three 静态目录，这里只放引用与几何统计。
+export const ASSET_BASE = {
+  id: "asset-base",
+  code: "original",
+  kind: "base",
+  name: "曲面基底（34 号网格）",
+  meshUrl: "/three/original.stl",
+  vertices: 0,
+  triangles: 33572,
+  volumeCm3: 0,
+  sizeMm: "95×110×112 mm",
+  angle: 0,
+  source: "离线配准基底 · 数字配准证据",
+};
+
+export const ASSET_TRIAL = {
+  id: "asset-t01",
+  code: "T01",
+  kind: "trial",
+  name: "弧形发束试片 T01",
+  meshUrl: "/three/T01.stl",
+  vertices: 0,
+  triangles: 33868,
+  volumeCm3: 3.336,
+  sizeMm: "37.1×63.8×34.1 mm",
+  angle: 45.2,
+  source: "独立试片 · 非刚性贴合需设计复核",
+};
+
+// 切片/轨迹结果：轨迹 JSON 本体走静态目录，库存统计、配准与状态。
+export const SLICE_JOB = {
+  id: "job-default",
+  label: "六层曲面轨迹 · 默认参数",
+  version: "SL-v06",
+  traceUrl: "/three/default.json",
+  edgeUrl: "/three/edge.json",
+  registration: {
+    frame: "90.gcode.3mf / plate_1 / mm / XYZ",
+    source: "T01.stl",
+    coverage: 97.46,
+    usable: 82.68,
+    rms: 0.0787,
+  },
+  stats: {
+    lengthMm: 16039.81,
+    timeS: 2004.98,
+    filamentMm: 1671.72,
+    segments: 47272,
+    minZ: 2.4408,
+    maxZ: 10.7168,
+  },
+  sampled: 29696,
+  unsupported: 715,
+  usable: 28366,
+  machineReady: false,
+  warnings: ["仅数字曲面贴合，未标定 A1", "当前输出不能送机"],
+};

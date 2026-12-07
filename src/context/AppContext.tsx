@@ -8,6 +8,7 @@ import {
 } from "@/data/mock";
 import type {
   ICartItem, IOrder, IProfile, IProject, ICommunityModel, IRisk, IFavoriteModel,
+  IModelAsset, ISliceJob,
 } from "@/data/types";
 import type {
   IDevice, ITaskRow, ICurrent, ISlicePart, ITrialPart, ISurfaceRule,
@@ -30,6 +31,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [current, setCurrent] = useState<ICurrent>(CURRENT);
   const [cart, setCart] = useState<ICartItem[]>(() => store.get<ICartItem[]>("cart", MOCK_CART));
   const [order, setOrder] = useState<IOrder>(MOCK_ORDER);
+  const [modelAssets, setModelAssets] = useState<IModelAsset[]>([]);
+  const [sliceJob, setSliceJob] = useState<ISliceJob | null>(null);
   const [activeProfileId, setActiveProfileId] = useState<string>("p-xiaohe");
   const [dataLoaded, setDataLoaded] = useState(false);
   const [dataError, setDataError] = useState<string | null>(null);
@@ -39,10 +42,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
     const load = async () => {
       try {
-        const [p, pr, cm, fv, r, dev, tk, sp, tp, sr, cur, cartRes, orderRes] = await Promise.allSettled([
+        const [p, pr, cm, fv, r, dev, tk, sp, tp, sr, cur, cartRes, orderRes, assets, job] = await Promise.allSettled([
           api.profiles(), api.projects(), api.community(), api.favorites(), api.risks(),
           api.devices(), api.tasks(), api.sliceParts(), api.trialPart(), api.surfaceRules(),
           api.currentProject(), api.cart(account?.id), api.orders(),
+          api.modelAssets(), api.sliceJobLatest(),
         ]);
         if (cancelled) return;
         if (p.status === "fulfilled") setProfiles(p.value as IProfile[]);
@@ -60,7 +64,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (orderRes.status === "fulfilled" && Array.isArray(orderRes.value) && orderRes.value[0]) {
           setOrder(orderRes.value[0] as IOrder);
         }
-        const failed = [p, pr, cm, fv, r, dev, tk, sp, tp, sr, cur, cartRes, orderRes].find((x) => x.status === "rejected");
+        if (assets.status === "fulfilled" && Array.isArray(assets.value)) setModelAssets(assets.value as IModelAsset[]);
+        if (job.status === "fulfilled" && job.value) setSliceJob(job.value as ISliceJob);
+        const failed = [p, pr, cm, fv, r, dev, tk, sp, tp, sr, cur, cartRes, orderRes, assets, job].find((x) => x.status === "rejected");
         setDataError(failed && failed.status === "rejected" ? String(failed.reason) : null);
       } finally {
         if (!cancelled) setDataLoaded(true);
@@ -191,6 +197,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
         current,
         cart,
         order,
+        modelAssets,
+        sliceJob,
         activeProfileId,
         dataLoaded,
         dataError,

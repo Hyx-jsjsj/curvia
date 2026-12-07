@@ -173,3 +173,32 @@ export const mapFavorite = (r) => ({
   modelId: r.model_id ?? "",
   createdAt: r.created_at ?? "",
 });
+
+export const mapModelAsset = (r) => ({
+  id: r.id,
+  code: r.code ?? "",
+  kind: r.kind ?? "part",
+  name: r.name ?? "",
+  meshUrl: r.mesh_url ?? "",
+  vertices: Number(r.vertices ?? 0),
+  triangles: Number(r.triangles ?? 0),
+  volumeCm3: Number(r.volume_cm3 ?? 0),
+  sizeMm: r.size_mm ?? "",
+  angle: Number(r.angle ?? 0),
+  source: r.source ?? "",
+});
+
+export const mapSliceJob = (r) => ({
+  id: r.id,
+  label: r.label ?? "",
+  version: r.version ?? "",
+  traceUrl: r.trace_url ?? "",
+  edgeUrl: r.edge_url ?? "",
+  registration: parseJson(r.registration),
+  stats: parseJson(r.stats),
+  sampled: Number(r.sampled ?? 0),
+  unsupported: Number(r.unsupported ?? 0),
+  usable: Number(r.usable ?? 0),
+  machineReady: !!r.machine_ready,
+  warnings: parseJson(r.warnings),
+});

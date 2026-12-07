@@ -141,3 +141,32 @@ export interface AdminRisk {
   verdict: string;
   fix: string;
 }
+
+export interface AdminModelAsset {
+  id: string;
+  code: string;
+  kind: string;
+  name: string;
+  meshUrl: string;
+  vertices: number;
+  triangles: number;
+  volumeCm3: number;
+  sizeMm: string;
+  angle: number;
+  source: string;
+}
+
+export interface AdminSliceJob {
+  id: string;
+  label: string;
+  version: string;
+  traceUrl: string;
+  edgeUrl: string;
+  registration: Record<string, unknown>;
+  stats: Record<string, number>;
+  sampled: number;
+  unsupported: number;
+  usable: number;
+  machineReady: boolean;
+  warnings: string[];
+}

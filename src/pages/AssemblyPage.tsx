@@ -3,11 +3,12 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Panel, PageHeader, Viewport, InfoRow } from "@/components/ui/page";
+import ModelViewer from "@/components/three/ModelViewer";
 import { Dialog, DialogContent, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { asset } from "@/data/mock";
+import { useApp } from "@/context/useApp";
 import { cn } from "@/lib/utils";
 import { CheckCircle2, Circle } from "lucide-react";
 import { toast } from "sonner";
@@ -19,26 +20,29 @@ const STEPS = [
   { n: 4, title: "检查与归档", desc: "确认佩戴和连接", state: "todo" },
 ];
 
-const PARTS = [
-  { id: "H01A", name: "左后侧 · 顶段", status: "已清点" },
-  { id: "H01B", name: "左后侧 · 中段", status: "已清点" },
-  { id: "H08A", name: "遮眼刘海外侧 · 顶段", status: "待安装" },
-  { id: "H09A", name: "遮眼刘海内侧 · 顶段", status: "待安装" },
-];
+const FALLBACK_BASE = "/three/original.stl";
+// 已清点：H01–H07；H08/H09 刘海为当前待安装；H10 为后续待装。
+const checked = (code: string) => /^H0[1-7]/.test(code);
 
 export default function AssemblyPage() {
   const navigate = useNavigate();
+  const { modelAssets } = useApp();
+  const parts = modelAssets.filter((a) => a.kind === "part");
   const [, setStep] = useState(3);
   const [missingOpen, setMissingOpen] = useState(true);
   const [part, setPart] = useState("H08A");
   const [reason, setReason] = useState("运输后发现损坏");
+  const [selectedId, setSelectedId] = useState<string>("H08A");
+
+  const selected = parts.find((p) => p.code === selectedId) ?? parts[0];
+  const selectedMesh = selected?.meshUrl || FALLBACK_BASE;
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 p-8">
       <PageHeader
         crumb="我的项目 / 蓝色短发 · 遮眼刘海"
         title="装配指南"
-        subtitle="按编号清点零件，完成每一步后手动确认。"
+        subtitle="按编号清点零件，在三维视窗中切换分片，完成每一步后手动确认。"
         actions={<Button variant="outline" onClick={() => navigate("/orders/progress")}>返回订单</Button>}
       />
 
@@ -72,20 +76,41 @@ export default function AssemblyPage() {
           </Panel>
         </div>
 
-        <Viewport image={asset("model-blue.png")} label="爆炸图" className="h-[480px]">
-          <span className="absolute left-3 top-3 rounded-md border border-border bg-card/90 px-2 py-1 text-xs">爆炸预览 · ASM-v02 · 分片接缝定位</span>
+        <Viewport label="分片三维预览" className="h-[480px]">
+          <ModelViewer src={selectedMesh} className="absolute inset-0" color="#95b4cc" />
+          <span className="absolute left-3 top-3 rounded-md border border-border bg-card/90 px-2 py-1 text-xs">
+            {selected ? `${selected.code} · ${selected.name}` : "爆炸预览"} · ASM-v02 · 分片接缝定位
+          </span>
         </Viewport>
 
-        <Panel title="当前步骤 · H08 刘海分片">
-          <div className="divide-y">
-            {PARTS.map((p) => (
-              <div key={p.id} className="flex items-center justify-between py-2 text-sm">
-                <span>{p.id} {p.name}</span>
-                <Badge variant={p.status === "已清点" ? "default" : "secondary"}>{p.status}</Badge>
-              </div>
+        <Panel title={`当前步骤 · ${selected?.code ?? "H08"} 刘海分片`}>
+          <div className="max-h-56 space-y-1 overflow-y-auto pr-1">
+            {parts.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => setSelectedId(p.code)}
+                className={cn(
+                  "flex w-full items-center justify-between rounded-md border px-2.5 py-2 text-left text-sm",
+                  selectedId === p.code ? "border-primary bg-accent" : "border-border",
+                )}
+              >
+                <span>
+                  <span className="font-medium">{p.code}</span>
+                  <span className="ml-1 text-muted-foreground">{p.name}</span>
+                </span>
+                <Badge variant={checked(p.code) ? "default" : "secondary"}>
+                  {checked(p.code) ? "已清点" : "待安装"}
+                </Badge>
+              </button>
             ))}
+            {parts.length === 0 && (
+              <p className="text-xs text-muted-foreground">分片清单以云端数据为准，当前未加载到网格资产。</p>
+            )}
           </div>
           <div className="mt-3 divide-y text-sm">
+            <InfoRow label="包围尺寸" value={selected?.sizeMm ?? "—"} />
+            <InfoRow label="体积" value={selected ? `${selected.volumeCm3} cm³` : "—"} />
             <InfoRow label="安装方向" value="侧面插装 · 待复核" />
             <InfoRow label="连接方法" value="参考项目确认结果" />
             <InfoRow label="工装去向" value="脱模后移除" />

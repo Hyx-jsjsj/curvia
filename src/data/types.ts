@@ -102,3 +102,34 @@ export interface IRisk {
   verdict: RiskVerdict;
   fix: string;
 }
+
+/** 三维网格资产：大文件走前端静态目录，库内只存引用与几何统计。 */
+export interface IModelAsset {
+  id: string;
+  code: string;
+  kind: string;
+  name: string;
+  meshUrl: string;
+  vertices: number;
+  triangles: number;
+  volumeCm3: number;
+  sizeMm: string;
+  angle: number;
+  source: string;
+}
+
+/** 切片/轨迹结果：轨迹 JSON 本体在静态目录，库存统计、配准与状态落库。 */
+export interface ISliceJob {
+  id: string;
+  label: string;
+  version: string;
+  traceUrl: string;
+  edgeUrl: string;
+  registration: Record<string, unknown>;
+  stats: Record<string, number>;
+  sampled: number;
+  unsupported: number;
+  usable: number;
+  machineReady: boolean;
+  warnings: string[];
+}

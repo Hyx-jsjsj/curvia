@@ -1,6 +1,7 @@
 import type {
   AdminCommunity, AdminFavorite, AdminOrder, AdminOverview, AdminProject,
   AdminProfile, AdminRisk, AdminTask, AdminUser, AdminUserSummary, UserDetail,
+  AdminModelAsset, AdminSliceJob,
 } from "./types";
 
 const API_BASE =
@@ -53,4 +54,6 @@ export const adminApi = {
   favorites: () => request<AdminFavorite[]>("/admin/favorites"),
   tasks: () => request<AdminTask[]>("/tasks"),
   risks: () => request<AdminRisk[]>("/risks"),
+  modelAssets: () => request<AdminModelAsset[]>("/model-assets"),
+  sliceJobLatest: () => request<AdminSliceJob | null>("/slice-jobs/latest"),
 };

@@ -1,5 +1,5 @@
 import { createContext } from "react";
-import type { ICartItem, IOrder, IProfile, IProject, ICommunityModel, IRisk, IFavoriteModel } from "@/data/types";
+import type { ICartItem, IOrder, IProfile, IProject, ICommunityModel, IRisk, IFavoriteModel, IModelAsset, ISliceJob } from "@/data/types";
 import type { IDevice, ITaskRow, ICurrent, ISlicePart, ITrialPart, ISurfaceRule } from "@/data/mock";
 
 interface IAccount {
@@ -36,6 +36,8 @@ export interface AppContextValue {
   current: ICurrent;
   cart: ICartItem[];
   order: IOrder;
+  modelAssets: IModelAsset[];
+  sliceJob: ISliceJob | null;
   activeProfileId: string;
   /** 后端清单是否已尝试加载完成（成功或失败均为 true，失败时回退内置 mock） */
   dataLoaded: boolean;

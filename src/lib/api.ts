@@ -1,6 +1,8 @@
 // 前端本地后端接口客户端。
 // 默认指向本机 Express 服务；后端不可达时由调用方降级到内置 mock。
 
+import type { IModelAsset, ISliceJob } from "@/data/types";
+
 const API_BASE =
   (import.meta.env.VITE_API_BASE as string | undefined) || "http://localhost:4100/api";
 
@@ -32,6 +34,9 @@ export const api = {
   surfaceRules: () => request("/surface-rules"),
   favorites: () => request("/favorites"),
   currentProject: () => request("/current-project"),
+  modelAssets: (kind?: string) =>
+    request<IModelAsset[]>(kind ? `/model-assets?kind=${encodeURIComponent(kind)}` : "/model-assets"),
+  sliceJobLatest: () => request<ISliceJob | null>("/slice-jobs/latest"),
 
   // 写操作
   login: (name: string, email: string) =>
