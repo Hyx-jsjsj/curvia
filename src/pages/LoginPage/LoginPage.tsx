@@ -17,14 +17,14 @@ export default function LoginPage() {
   const [remember, setRemember] = useState(true);
   const [error, setError] = useState("");
 
-  const onSubmit = (e: FormEvent) => {
+  const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!email || !password) {
       setError("邮箱或密码不正确");
       return;
     }
     setError("");
-    login(email.split("@")[0] || "林可", email);
+    await login(email.split("@")[0] || "林可", email);
     toast.success("登录成功");
     navigate("/dashboard");
   };

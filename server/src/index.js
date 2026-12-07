@@ -104,9 +104,14 @@ app.get("/api/projects", async (_req, res, next) => {
   catch (e) { next(e); }
 });
 
-app.get("/api/cart", async (_req, res, next) => {
-  try { res.json((await query("SELECT * FROM cart_items ORDER BY id")).map(mapCart)); }
-  catch (e) { next(e); }
+app.get("/api/cart", async (req, res, next) => {
+  try {
+    const userId = req.query.userId;
+    const sql = userId
+      ? "SELECT * FROM cart_items WHERE user_id = $1 ORDER BY id"
+      : "SELECT * FROM cart_items ORDER BY id";
+    res.json((await query(sql, userId ? [userId] : [])).map(mapCart));
+  } catch (e) { next(e); }
 });
 
 app.get("/api/orders", async (_req, res, next) => {
@@ -195,9 +200,9 @@ app.post("/api/cart", async (req, res, next) => {
     const id = c.id || `cart-${Date.now()}`;
     await query(
       `INSERT INTO cart_items
-        (id, project_name, subject, head_circumference, material, slice_label, version, eta, price, count, precheck)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
-      [id, c.projectName, c.subject ?? "", c.headCircumference ?? "", c.material ?? "", c.slice ?? "", c.version ?? "", c.eta ?? "", c.price ?? 0, c.count ?? 1, !!c.precheck],
+        (id, user_id, project_name, subject, head_circumference, material, slice_label, version, eta, price, count, precheck)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
+      [id, c.userId ?? null, c.projectName, c.subject ?? "", c.headCircumference ?? "", c.material ?? "", c.slice ?? "", c.version ?? "", c.eta ?? "", c.price ?? 0, c.count ?? 1, !!c.precheck],
     );
     const rows = await query("SELECT * FROM cart_items WHERE id = $1 LIMIT 1", [id]);
     res.status(201).json(mapCart(rows[0]));
@@ -211,9 +216,11 @@ app.delete("/api/cart/:id", async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-app.delete("/api/cart", async (_req, res, next) => {
+app.delete("/api/cart", async (req, res, next) => {
   try {
-    await query("DELETE FROM cart_items");
+    const { userId } = req.body || {};
+    if (userId) await query("DELETE FROM cart_items WHERE user_id = $1", [userId]);
+    else await query("DELETE FROM cart_items");
     res.json({ ok: true });
   } catch (e) { next(e); }
 });
@@ -287,7 +294,7 @@ app.post("/api/orders", async (req, res, next) => {
         "submitted", 0, c.image ?? first.image ?? "", c.eta ?? first.eta ?? "",
       ],
     );
-    await query("DELETE FROM cart_items");
+    await query("DELETE FROM cart_items WHERE ($1::text IS NULL OR user_id = $1)", [c.userId || null]);
     const rows = await query("SELECT * FROM orders WHERE id = $1 LIMIT 1", [id]);
     res.status(201).json(mapOrder(rows[0]));
   } catch (e) { next(e); }
@@ -441,13 +448,13 @@ app.get("/api/admin/community", async (_req, res, next) => {
 app.get("/api/admin/favorites", async (_req, res, next) => {
   try {
     const rows = await query(
-      `SELECT f.*, u.name AS user_name, c.name AS model_name, c.image AS model_image
+      `SELECT f.*, u.name AS user_name, c.name AS model_name, c.image AS model_image, c.likes
        FROM favorites f
        LEFT JOIN users u ON u.id = f.user_id
        LEFT JOIN community_models c ON c.id = f.model_id
        ORDER BY f.created_at DESC`,
     );
-    res.json(rows.map((r) => ({ ...mapFavorite(r), userName: r.user_name ?? "—", modelName: r.model_name ?? "", modelImage: r.model_image ?? "" })));
+    res.json(rows.map((r) => ({ ...mapFavorite(r), userName: r.user_name ?? "—", modelName: r.model_name ?? "", modelImage: r.model_image ?? "", likes: Number(r.likes ?? 0) })));
   } catch (e) { next(e); }
 });
 

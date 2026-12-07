@@ -173,6 +173,21 @@ export const PROJECT_STATUS_META: Record<
   assembling: { label: "待装配", tone: "secondary" },
 };
 
+export const ORDER_STATUS_META: Record<
+  string,
+  { label: string; tone: "default" | "secondary" | "success" | "warning" | "destructive" | "outline" }
+> = {
+  submitted: { label: "已提交", tone: "warning" },
+  pending: { label: "待接单", tone: "warning" },
+  printing: { label: "打印中", tone: "warning" },
+  postprocess: { label: "后处理", tone: "secondary" },
+  assembling: { label: "待装配", tone: "secondary" },
+  done: { label: "已完成", tone: "success" },
+};
+
+export const orderStatusMeta = (status: string) =>
+  ORDER_STATUS_META[status] ?? { label: status || "未知", tone: "secondary" as const };
+
 export const MOCK_CART: ICartItem[] = [
   {
     id: "cart-01",

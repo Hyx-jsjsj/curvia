@@ -20,7 +20,8 @@ export const api = {
   // 只读清单
   profiles: () => request("/profiles"),
   projects: () => request("/projects"),
-  cart: () => request("/cart"),
+  cart: (userId?: string | null) =>
+    request(userId ? `/cart?userId=${encodeURIComponent(userId)}` : "/cart"),
   orders: () => request("/orders"),
   community: () => request("/community"),
   devices: () => request("/devices"),
@@ -40,7 +41,8 @@ export const api = {
     }),
   addCart: (item: unknown) => request("/cart", { method: "POST", body: JSON.stringify(item) }),
   removeCart: (id: string) => request(`/cart/${id}`, { method: "DELETE" }),
-  clearCart: () => request("/cart", { method: "DELETE" }),
+  clearCart: (userId?: string | null) =>
+    request("/cart", { method: "DELETE", body: JSON.stringify({ userId: userId ?? null }) }),
 
   // 收藏 / 档案 / 订单 / 项目 / 社区发布
   favoriteAdd: (modelId: string, userId?: string) =>

@@ -40,7 +40,7 @@ export interface AppContextValue {
   /** 后端清单是否已尝试加载完成（成功或失败均为 true，失败时回退内置 mock） */
   dataLoaded: boolean;
   dataError: string | null;
-  login: (name: string, email: string) => void;
+  login: (name: string, email: string) => Promise<IAccount>;
   logout: () => void;
   switchAccount: (a: IAccount) => void;
   setActiveProfile: (id: string) => void;

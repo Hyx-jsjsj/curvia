@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { adminApi } from "@/lib/api";
+import { orderStatusMeta } from "@/lib/orderStatus";
 import type { AdminOrder, AdminOverview, AdminUserSummary } from "@/lib/types";
 import { Badge, EmptyState, PageHeader, Panel, StatCard, Table, TD, TH, TR } from "@/components/ui";
 
@@ -77,7 +78,7 @@ export default function OverviewPage() {
                     </TD>
                     <TD>{o.userName ?? "—"}</TD>
                     <TD>¥{o.amount}</TD>
-                    <TD><Badge variant="secondary">{o.status}</Badge></TD>
+                    <TD><Badge variant={orderStatusMeta(o.status).tone}>{orderStatusMeta(o.status).label}</Badge></TD>
                   </TR>
                 ))}
               </tbody>

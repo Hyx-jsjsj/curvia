@@ -7,6 +7,7 @@ import { Panel, PageHeader, InfoRow } from "@/components/ui/page";
 import { Dialog, DialogContent, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useApp } from "@/context/useApp";
+import { orderStatusMeta } from "@/data/mock";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
@@ -29,7 +30,8 @@ const PARTS = [
 export default function OrderProgressPage() {
   const navigate = useNavigate();
   const { order } = useApp();
-  const [missingOpen, setMissingOpen] = useState(true);
+  const [missingOpen, setMissingOpen] = useState(false);
+  const orderMeta = orderStatusMeta(order.status);
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 p-8">
@@ -49,7 +51,7 @@ export default function OrderProgressPage() {
                 <p className="font-medium">{order.projectName}</p>
                 <p className="text-xs text-muted-foreground">已支付 ¥240.00 · 12 月 2 日 14:28</p>
               </div>
-              <Badge>打印中</Badge>
+              <Badge variant={orderMeta.tone}>{orderMeta.label}</Badge>
             </div>
             <Table className="mt-4">
               <TableHeader>

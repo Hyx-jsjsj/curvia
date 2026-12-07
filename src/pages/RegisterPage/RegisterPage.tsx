@@ -29,7 +29,7 @@ export default function RegisterPage() {
     window.setTimeout(() => setSending(false), 1200);
   };
 
-  const onSubmit = (e: FormEvent) => {
+  const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!agreed) {
       toast.error("请先阅读并同意服务条款与隐私说明");
@@ -40,7 +40,7 @@ export default function RegisterPage() {
       return;
     }
     setCodeError(false);
-    login(email.split("@")[0] || "林可", email);
+    await login(email.split("@")[0] || "林可", email);
     toast.success("注册成功，已进入工作台");
     navigate("/dashboard");
   };

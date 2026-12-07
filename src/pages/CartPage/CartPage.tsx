@@ -12,25 +12,26 @@ import {
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
-import { asset } from "@/data/mock";
+import type { IOrder } from "@/data/types";
 import { toast } from "sonner";
 
-const LINE_ITEMS = [
-  { name: "主体分片 · 10 束 × 3 段", count: "30 片", method: "曲面制造", subtotal: "¥148.00" },
-  { name: "T01 弧形发束试片", count: "1 片", method: "平面制造", subtotal: "¥42.00" },
-  { name: "工装、后处理与装配检查", count: "按项目", method: "由服务方执行", subtotal: "¥50.00" },
-];
+const fmt = (n: number) => `¥${Number(n || 0).toFixed(2)}`;
 
 export default function CartPage() {
   const navigate = useNavigate();
-  const { order, cart, current, submitOrder } = useApp();
+  const { cart, current, submitOrder } = useApp();
   const [stage, setStage] = useState<"auth" | "success" | "expired" | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [created, setCreated] = useState<IOrder | null>(null);
+
+  const total = cart.reduce((s, i) => s + Number(i.price || 0) * Number(i.count || 1), 0);
+  const empty = cart.length === 0;
 
   const confirmPay = async () => {
+    if (empty) return;
     setSubmitting(true);
     try {
-      await submitOrder({
+      const order = await submitOrder({
         items: cart,
         projectName: current.name,
         subject: current.subject,
@@ -40,7 +41,9 @@ export default function CartPage() {
         version: current.version,
         image: current.modelImage,
         eta: current.eta,
+        amount: total,
       });
+      setCreated(order);
       setStage("success");
     } catch {
       toast.error("下单失败，请稍后重试");
@@ -62,38 +65,42 @@ export default function CartPage() {
         <div className="space-y-6">
           <Panel title="项目清单">
             <div className="flex items-center gap-3">
-              <Image src={asset("model-blue.png")} alt={order.projectName} className="size-14 rounded-lg object-cover" />
+              <Image src={current.modelImage} alt={current.name} className="size-14 rounded-lg object-cover" />
               <div>
-                <p className="font-medium">{order.projectName}</p>
-                <p className="text-xs text-muted-foreground">WD-0108 · 30 片主体 + T01 试片</p>
+                <p className="font-medium">{current.name}</p>
+                <p className="text-xs text-muted-foreground">{current.subject} · {current.version}</p>
               </div>
             </div>
-            <Table className="mt-4">
-              <TableHeader>
-                <TableRow>
-                  <TableHead>费用项</TableHead>
-                  <TableHead>数量</TableHead>
-                  <TableHead>制造方式</TableHead>
-                  <TableHead>小计</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {LINE_ITEMS.map((l) => (
-                  <TableRow key={l.name}>
-                    <TableCell>{l.name}</TableCell>
-                    <TableCell className="text-muted-foreground">{l.count}</TableCell>
-                    <TableCell className="text-muted-foreground">{l.method}</TableCell>
-                    <TableCell>{l.subtotal}</TableCell>
+            {empty ? (
+              <p className="mt-4 text-sm text-muted-foreground">购物袋为空，请先从造型或社区加入项目。</p>
+            ) : (
+              <Table className="mt-4">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>费用项</TableHead>
+                    <TableHead>数量</TableHead>
+                    <TableHead>材料</TableHead>
+                    <TableHead>小计</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {cart.map((l) => (
+                    <TableRow key={l.id}>
+                      <TableCell>{l.projectName}</TableCell>
+                      <TableCell className="text-muted-foreground">{l.count}</TableCell>
+                      <TableCell className="text-muted-foreground">{l.material || "—"}</TableCell>
+                      <TableCell>{fmt(Number(l.price || 0) * Number(l.count || 1))}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
           </Panel>
 
           <Panel title="工艺与交付">
             <div className="divide-y text-sm">
               <div className="flex justify-between py-2"><span className="text-muted-foreground">服务方工艺审核</span><Badge variant="success">已确认</Badge></div>
-              <InfoRow label="版本与许可" value="制造 v03 · 当前项目可用" />
+              <InfoRow label="版本与许可" value={`制造 ${current.version} · 当前项目可用`} />
               <InfoRow label="本地设备及校准" value="由服务方执行" />
               <InfoRow label="成品交付" value="零件打印、后处理与装配检查" />
               <InfoRow label="工装去向" value="服务方留存，成品不包含工装" />
@@ -103,13 +110,9 @@ export default function CartPage() {
         </div>
 
         <Panel title="结账">
-          <div className="divide-y text-sm">
-            <InfoRow label="材料与制造" value="¥190.00" />
-            <InfoRow label="工装与服务" value="¥50.00" />
-          </div>
           <div className="mt-3 flex items-center justify-between">
             <span className="font-medium">应付总额</span>
-            <span className="text-2xl font-semibold">¥240.00</span>
+            <span className="text-2xl font-semibold">{fmt(total)}</span>
           </div>
           <div className="mt-4 space-y-1.5">
             <span className="text-sm">支付方式</span>
@@ -121,8 +124,8 @@ export default function CartPage() {
               </SelectContent>
             </Select>
           </div>
-          <p className="mt-2 text-xs text-muted-foreground">报价有效至 12 月 4 日 18:00</p>
-          <Button className="mt-4 w-full" onClick={() => setStage("auth")}>确认并支付</Button>
+          <p className="mt-2 text-xs text-muted-foreground">报价以最新服务方回执为准</p>
+          <Button className="mt-4 w-full" disabled={empty || submitting} onClick={() => setStage("auth")}>确认并支付</Button>
           <Button variant="outline" className="mt-2 w-full" onClick={() => setStage("expired")}>报价待重新审核</Button>
           <Button variant="ghost" className="mt-2 w-full" onClick={() => toast.success("报价草稿已保存")}>保存报价草稿</Button>
         </Panel>
@@ -133,10 +136,10 @@ export default function CartPage() {
         <DialogContent>
           <DialogTitle>确认支付</DialogTitle>
           <div className="divide-y text-sm">
-            <InfoRow label="项目" value={order.projectName} strong />
-            <InfoRow label="报价版本" value="Q-0108 v03 · 有效" />
+            <InfoRow label="项目" value={current.name} strong />
+            <InfoRow label="报价版本" value={`${current.version} · 有效`} />
             <InfoRow label="支付方式" value="支付宝" />
-            <InfoRow label="本次支付" value="¥240.00" />
+            <InfoRow label="本次支付" value={fmt(total)} />
           </div>
           <div className="rounded-lg border border-primary/20 bg-primary/5 p-3 text-sm">
             <p className="font-medium">等待支付平台回执</p>
@@ -155,10 +158,10 @@ export default function CartPage() {
           <DialogTitle>支付成功</DialogTitle>
           <SuccessAlert title="付款已确认" desc="已收到支付平台回执，可以跟踪云端订单。" />
           <div className="divide-y text-sm">
-            <InfoRow label="订单编号" value="WD-0108" strong />
-            <InfoRow label="已支付" value="¥240.00" />
+            <InfoRow label="订单编号" value={created?.id ?? "—"} strong />
+            <InfoRow label="已支付" value={fmt(created?.amount ?? total)} />
             <InfoRow label="服务方接单" value="等待回执" />
-            <InfoRow label="零件数量" value="30 片 + T01 试片" />
+            <InfoRow label="零件数量" value={`${cart.reduce((s, i) => s + Number(i.count || 1), 0)} 件`} />
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setStage(null)}>返回项目</Button>
@@ -172,8 +175,7 @@ export default function CartPage() {
         <DialogContent>
           <DialogTitle>报价待重新审核</DialogTitle>
           <div className="divide-y text-sm">
-            <InfoRow label="上一版报价" value="Q-0108 · 已过期" strong />
-            <InfoRow label="受影响对象" value="H08A 刘海分片 · 新模型版本 v04" />
+            <InfoRow label="上一版报价" value="当前方案 · 需复核" strong />
             <InfoRow label="支付状态" value="尚未支付" />
           </div>
           <div className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm">

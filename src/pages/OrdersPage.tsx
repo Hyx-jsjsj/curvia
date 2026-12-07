@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Panel, PageHeader, Image } from "@/components/ui/page";
 import { useApp } from "@/context/useApp";
+import { orderStatusMeta } from "@/data/mock";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
@@ -10,6 +11,7 @@ import {
 export default function OrdersPage() {
   const navigate = useNavigate();
   const { order } = useApp();
+  const orderMeta = orderStatusMeta(order.status);
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 p-8">
@@ -38,7 +40,7 @@ export default function OrdersPage() {
               </TableCell>
               <TableCell className="text-muted-foreground">云端打印</TableCell>
               <TableCell className="text-muted-foreground">{order.version}</TableCell>
-              <TableCell><Badge>打印中</Badge></TableCell>
+              <TableCell><Badge variant={orderMeta.tone}>{orderMeta.label}</Badge></TableCell>
               <TableCell><Button variant="ghost" className="text-primary" onClick={() => navigate("/orders/progress")}>查看进度</Button></TableCell>
             </TableRow>
             <TableRow>

@@ -32,7 +32,7 @@ export default function PublishPage() {
   const [source, setSource] = useState("WIG-012 v1.2");
   const [desc, setDesc] = useState("独立发束与接口记录。");
   const [agreed, setAgreed] = useState(false);
-  const [rejectedOpen, setRejectedOpen] = useState(true);
+  const [rejectedOpen, setRejectedOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const submit = async () => {

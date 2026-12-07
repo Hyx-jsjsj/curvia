@@ -27,6 +27,7 @@ export interface IProject {
 
 export interface ICartItem {
   id: string;
+  userId?: string | null;
   projectName: string;
   subject: string;
   headCircumference: string;

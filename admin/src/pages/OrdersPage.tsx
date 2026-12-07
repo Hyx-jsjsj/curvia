@@ -1,13 +1,8 @@
 import { useEffect, useState } from "react";
 import { adminApi } from "@/lib/api";
 import type { AdminOrder } from "@/lib/types";
+import { orderStatusMeta } from "@/lib/orderStatus";
 import { Badge, EmptyState, PageHeader, Panel, StatCard, Table, TD, TH, TR } from "@/components/ui";
-
-const statusTone = (status: string) => {
-  if (status === "done") return "success";
-  if (status === "printing" || status === "postprocess") return "warning";
-  return "secondary";
-};
 
 export default function OrdersPage() {
   const [orders, setOrders] = useState<AdminOrder[]>([]);
@@ -58,7 +53,7 @@ export default function OrdersPage() {
                   <TD className="font-medium">¥{o.amount}</TD>
                   <TD className="text-muted-foreground">{o.material || "—"}</TD>
                   <TD>{o.version || "—"}</TD>
-                  <TD><Badge variant={statusTone(o.status)}>{o.status}</Badge></TD>
+                  <TD><Badge variant={orderStatusMeta(o.status).tone}>{orderStatusMeta(o.status).label}</Badge></TD>
                   <TD className="text-muted-foreground">{o.eta || "—"}</TD>
                 </TR>
               ))}

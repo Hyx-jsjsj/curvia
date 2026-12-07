@@ -42,7 +42,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const [p, pr, cm, fv, r, dev, tk, sp, tp, sr, cur, cartRes, orderRes] = await Promise.allSettled([
           api.profiles(), api.projects(), api.community(), api.favorites(), api.risks(),
           api.devices(), api.tasks(), api.sliceParts(), api.trialPart(), api.surfaceRules(),
-          api.currentProject(), api.cart(), api.orders(),
+          api.currentProject(), api.cart(account?.id), api.orders(),
         ]);
         if (cancelled) return;
         if (p.status === "fulfilled") setProfiles(p.value as IProfile[]);
@@ -70,19 +70,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return () => { cancelled = true; };
   }, []);
 
-  const login = useCallback((name: string, email: string) => {
-    // 简化登录：尽力落库并取回后端用户 id，失败则保留本地会话。
-    api.login(name, email)
-      .then((u) => {
-        const a = { id: u.id, name: u.name || name, email: u.email || email };
-        setAccount(a);
-        store.set("account", a);
-      })
-      .catch(() => {
-        const a = { name, email };
-        setAccount(a);
-        store.set("account", a);
-      });
+  const login = useCallback(async (name: string, email: string) => {
+    // 先同步落地本地会话，避免跳转受保护页时 RequireAuth 读到空账号而弹回登录页。
+    const fallback: IAccount = { name, email };
+    setAccount(fallback);
+    store.set("account", fallback);
+    try {
+      const u = await api.login(name, email);
+      const a: IAccount = { id: u.id, name: u.name || name, email: u.email || email };
+      setAccount(a);
+      store.set("account", a);
+      return a;
+    } catch {
+      return fallback;
+    }
   }, []);
 
   const logout = useCallback(() => {
@@ -98,13 +99,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const setActiveProfile = useCallback((id: string) => setActiveProfileId(id), []);
 
   const addToCart = useCallback((item: ICartItem) => {
+    const owned = { ...item, userId: account?.id ?? null };
     setCart((prev) => {
-      const next = [...prev, item];
+      const next = [...prev, owned];
       store.set("cart", next);
       return next;
     });
-    api.addCart(item).catch(() => {});
-  }, []);
+    api.addCart(owned).catch(() => {});
+  }, [account?.id]);
 
   const removeCartItem = useCallback((id: string) => {
     setCart((prev) => {
@@ -118,8 +120,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const clearCart = useCallback(() => {
     setCart([]);
     store.set("cart", []);
-    api.clearCart().catch(() => {});
-  }, []);
+    api.clearCart(account?.id).catch(() => {});
+  }, [account?.id]);
 
   const toggleFavorite = useCallback((model: Favoriteable) => {
     const existed = favorites.some((f) => f.modelId === model.id);

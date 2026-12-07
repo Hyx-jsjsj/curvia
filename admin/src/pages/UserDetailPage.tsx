@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { adminApi } from "@/lib/api";
+import { orderStatusMeta, projectStatusMeta } from "@/lib/orderStatus";
 import type { UserDetail } from "@/lib/types";
 import { Badge, EmptyState, PageHeader, Panel, Table, TD, TH, TR } from "@/components/ui";
 
@@ -70,7 +71,7 @@ export default function UserDetailPage() {
                       <p className="font-medium">{p.name}</p>
                       <p className="text-xs text-muted-foreground">{p.subject}</p>
                     </TD>
-                    <TD><Badge variant="secondary">{p.status}</Badge></TD>
+                    <TD><Badge variant={projectStatusMeta(p.status).tone}>{projectStatusMeta(p.status).label}</Badge></TD>
                     <TD>{p.version || "—"}</TD>
                   </TR>
                 ))}
@@ -93,7 +94,7 @@ export default function UserDetailPage() {
                       <p className="text-xs text-muted-foreground">{o.id}</p>
                     </TD>
                     <TD>¥{o.amount}</TD>
-                    <TD><Badge variant="secondary">{o.status}</Badge></TD>
+                    <TD><Badge variant={orderStatusMeta(o.status).tone}>{orderStatusMeta(o.status).label}</Badge></TD>
                   </TR>
                 ))}
               </tbody>
