@@ -4,12 +4,14 @@ import { store } from "@/lib/store";
 import { api } from "@/lib/api";
 import {
   MOCK_CART, MOCK_ORDER, MOCK_PROFILES, MOCK_PROJECTS, MOCK_COMMUNITY, MOCK_RISKS,
-  MOCK_DEVICES, MOCK_TASKS, CURRENT,
+  MOCK_DEVICES, MOCK_TASKS, MOCK_FAVORITES, CURRENT, SLICE_PARTS, TRIAL_PART, SURFACE_RULE,
 } from "@/data/mock";
 import type {
-  ICartItem, IOrder, IProfile, IProject, ICommunityModel, IRisk,
+  ICartItem, IOrder, IProfile, IProject, ICommunityModel, IRisk, IFavoriteModel,
 } from "@/data/types";
-import type { IDevice, ITaskRow, ICurrent } from "@/data/mock";
+import type {
+  IDevice, ITaskRow, ICurrent, ISlicePart, ITrialPart, ISurfaceRule,
+} from "@/data/mock";
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [account, setAccount] = useState<IAccount | null>(() =>
@@ -18,9 +20,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [profiles, setProfiles] = useState<IProfile[]>(MOCK_PROFILES);
   const [projects, setProjects] = useState<IProject[]>(MOCK_PROJECTS);
   const [community, setCommunity] = useState<ICommunityModel[]>(MOCK_COMMUNITY);
+  const [favorites, setFavorites] = useState<IFavoriteModel[]>(MOCK_FAVORITES);
   const [risks, setRisks] = useState<IRisk[]>(MOCK_RISKS);
   const [devices, setDevices] = useState<IDevice[]>(MOCK_DEVICES);
   const [tasks, setTasks] = useState<ITaskRow[]>(MOCK_TASKS);
+  const [sliceParts, setSliceParts] = useState<ISlicePart[]>(SLICE_PARTS);
+  const [trialPart, setTrialPart] = useState<ITrialPart | null>(TRIAL_PART);
+  const [surfaceRule, setSurfaceRule] = useState<ISurfaceRule | null>(SURFACE_RULE);
   const [current, setCurrent] = useState<ICurrent>(CURRENT);
   const [cart, setCart] = useState<ICartItem[]>(() => store.get<ICartItem[]>("cart", MOCK_CART));
   const [order, setOrder] = useState<IOrder>(MOCK_ORDER);
@@ -33,23 +39,28 @@ export function AppProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
     const load = async () => {
       try {
-        const [p, pr, cm, r, dev, tk, cur, cartRes, orderRes] = await Promise.allSettled([
-          api.profiles(), api.projects(), api.community(), api.risks(),
-          api.devices(), api.tasks(), api.currentProject(), api.cart(), api.orders(),
+        const [p, pr, cm, fv, r, dev, tk, sp, tp, sr, cur, cartRes, orderRes] = await Promise.allSettled([
+          api.profiles(), api.projects(), api.community(), api.favorites(), api.risks(),
+          api.devices(), api.tasks(), api.sliceParts(), api.trialPart(), api.surfaceRules(),
+          api.currentProject(), api.cart(), api.orders(),
         ]);
         if (cancelled) return;
         if (p.status === "fulfilled") setProfiles(p.value as IProfile[]);
         if (pr.status === "fulfilled") setProjects(pr.value as IProject[]);
         if (cm.status === "fulfilled") setCommunity(cm.value as ICommunityModel[]);
+        if (fv.status === "fulfilled" && Array.isArray(fv.value)) setFavorites(fv.value as IFavoriteModel[]);
         if (r.status === "fulfilled") setRisks(r.value as IRisk[]);
         if (dev.status === "fulfilled") setDevices(dev.value as IDevice[]);
         if (tk.status === "fulfilled") setTasks(tk.value as ITaskRow[]);
+        if (sp.status === "fulfilled" && Array.isArray(sp.value)) setSliceParts(sp.value as ISlicePart[]);
+        if (tp.status === "fulfilled" && tp.value) setTrialPart(tp.value as ITrialPart);
+        if (sr.status === "fulfilled" && sr.value) setSurfaceRule(sr.value as ISurfaceRule);
         if (cur.status === "fulfilled" && cur.value) setCurrent(cur.value as ICurrent);
         if (cartRes.status === "fulfilled" && Array.isArray(cartRes.value)) setCart(cartRes.value as ICartItem[]);
         if (orderRes.status === "fulfilled" && Array.isArray(orderRes.value) && orderRes.value[0]) {
           setOrder(orderRes.value[0] as IOrder);
         }
-        const failed = [p, pr, cm, r, dev, tk, cur, cartRes, orderRes].find((x) => x.status === "rejected");
+        const failed = [p, pr, cm, fv, r, dev, tk, sp, tp, sr, cur, cartRes, orderRes].find((x) => x.status === "rejected");
         setDataError(failed && failed.status === "rejected" ? String(failed.reason) : null);
       } finally {
         if (!cancelled) setDataLoaded(true);
@@ -110,9 +121,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
         profiles,
         projects,
         community,
+        favorites,
         risks,
         devices,
         tasks,
+        sliceParts,
+        trialPart,
+        surfaceRule,
         current,
         cart,
         order,

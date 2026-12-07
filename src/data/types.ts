@@ -67,6 +67,22 @@ export interface ICommunityModel {
   likes: number;
 }
 
+/** C 端收藏记录：关联一条社区模型，字段与 ICommunityModel 对齐并附收藏元信息。 */
+export interface IFavoriteModel {
+  id: string;
+  userId: string | null;
+  modelId: string;
+  createdAt: string;
+  name: string;
+  author: string;
+  version: string;
+  image: string;
+  method: string;
+  license: string;
+  tags: string[];
+  likes: number;
+}
+
 export type StageKey = "model" | "fit" | "plan" | "slice" | "make" | "assemble";
 
 export type RiskVerdict =

@@ -4,6 +4,7 @@ import type {
   ICartItem,
   IOrder,
   ICommunityModel,
+  IFavoriteModel,
   ProjectStatus,
 } from "./types";
 
@@ -101,6 +102,9 @@ export const SURFACE_RULE = {
   innerMaxCurvature: "≤ 0.01269 mm⁻¹",
   clearance: "1.30 mm",
 };
+
+export type ITrialPart = typeof TRIAL_PART;
+export type ISurfaceRule = typeof SURFACE_RULE;
 
 export const MOCK_PROFILES: IProfile[] = [
   {
@@ -246,6 +250,28 @@ export const MOCK_COMMUNITY: ICommunityModel[] = [
     tags: ["短发", "卷"],
     likes: 42,
   },
+];
+
+const toFavorite = (fav: { id: string; userId: string; model: ICommunityModel }): IFavoriteModel => ({
+  id: fav.id,
+  userId: fav.userId,
+  modelId: fav.model.id,
+  createdAt: "",
+  name: fav.model.name,
+  author: fav.model.author,
+  version: fav.model.version,
+  image: fav.model.image,
+  method: fav.model.method,
+  license: fav.model.license,
+  tags: fav.model.tags,
+  likes: fav.model.likes,
+});
+
+// 与后端种子收藏一致：fav-01→m-01，fav-02→m-04，fav-03→m-02。
+export const MOCK_FAVORITES: IFavoriteModel[] = [
+  toFavorite({ id: "fav-01", userId: "u-lin", model: MOCK_COMMUNITY[0] }),
+  toFavorite({ id: "fav-02", userId: "u-lin", model: MOCK_COMMUNITY[3] }),
+  toFavorite({ id: "fav-03", userId: "u-xiaohe", model: MOCK_COMMUNITY[1] }),
 ];
 
 export const COMMUNITY_TAGS = [

@@ -1,6 +1,6 @@
 import { createContext } from "react";
-import type { ICartItem, IOrder, IProfile, IProject, ICommunityModel, IRisk } from "@/data/types";
-import type { IDevice, ITaskRow, ICurrent } from "@/data/mock";
+import type { ICartItem, IOrder, IProfile, IProject, ICommunityModel, IRisk, IFavoriteModel } from "@/data/types";
+import type { IDevice, ITaskRow, ICurrent, ISlicePart, ITrialPart, ISurfaceRule } from "@/data/mock";
 
 interface IAccount {
   name: string;
@@ -12,9 +12,13 @@ export interface AppContextValue {
   profiles: IProfile[];
   projects: IProject[];
   community: ICommunityModel[];
+  favorites: IFavoriteModel[];
   risks: IRisk[];
   devices: IDevice[];
   tasks: ITaskRow[];
+  sliceParts: ISlicePart[];
+  trialPart: ITrialPart | null;
+  surfaceRule: ISurfaceRule | null;
   current: ICurrent;
   cart: ICartItem[];
   order: IOrder;

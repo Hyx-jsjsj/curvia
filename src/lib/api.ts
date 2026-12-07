@@ -29,6 +29,7 @@ export const api = {
   sliceParts: () => request("/slice-parts"),
   trialPart: () => request("/trial-part"),
   surfaceRules: () => request("/surface-rules"),
+  favorites: () => request("/favorites"),
   currentProject: () => request("/current-project"),
 
   // 写操作

@@ -13,15 +13,20 @@ const TABS = ["收藏", "浏览历史", "已使用"];
 
 export default function FavoritesPage() {
   const navigate = useNavigate();
-  const { community } = useApp();
+  const { community, favorites } = useApp();
   const [tab, setTab] = useState("已使用");
   const [liked, setLiked] = useState<Record<string, boolean>>({});
 
+  // 「已使用」当前无对应后端记录，保留演示快照；收藏与浏览历史均来自后端。
   const USED = [
     { id: "WIG-012", name: "石墨灰双卷发", image: community[0]?.image ?? "", project: "石墨灰双卷发", used: "v1.2", latest: "v1.3 可比较", status: "快照已保存", tone: "success" as const, action: "打开项目" },
     { id: "WIG-014", name: "银灰短发", image: community[1]?.image ?? "", project: "银灰短发", used: "v2.0", latest: "v2.0", status: "条款变更需复核", tone: "warning" as const, action: "查看许可" },
     { id: "WIG-020", name: "夜色长卷发", image: community[2]?.image ?? "", project: "夜色长卷发", used: "v1.1", latest: "作品已下架", status: "保留来源记录", tone: "secondary" as const, action: "查看项目快照" },
   ];
+
+  const cards = (tab === "收藏"
+    ? favorites.map((f) => ({ id: f.modelId || f.id, name: f.name, author: f.author, version: f.version, image: f.image, likes: f.likes }))
+    : community.map((m) => ({ id: m.id, name: m.name, author: m.author, version: m.version, image: m.image, likes: m.likes })));
 
   const toggleLike = (id: string) => setLiked((p) => ({ ...p, [id]: !p[id] }));
 
@@ -85,24 +90,30 @@ export default function FavoritesPage() {
           </Table>
         </Panel>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {community.map((m) => (
-            <Panel key={m.id} className="hover-elevate">
-              <Image src={m.image} alt={m.name} className="h-36 w-full rounded-lg object-cover" />
-              <div className="mt-3 flex items-center justify-between">
-                <p className="font-medium">{m.name}</p>
-                <button type="button" onClick={() => toggleLike(m.id)} className="text-muted-foreground hover:text-primary">
-                  <Star className={cn("size-4", liked[m.id] && "fill-primary text-primary")} />
-                </button>
-              </div>
-              <p className="text-xs text-muted-foreground">{m.author} · {m.version}</p>
-              <div className="mt-3 flex gap-2">
-                <Button size="sm" variant="outline" onClick={() => navigate(`/community/${m.id}`)}>查看</Button>
-                <Button size="sm" variant="ghost" className="text-destructive" onClick={() => toast.info("已取消收藏（可撤销）")}>取消收藏</Button>
-              </div>
-            </Panel>
-          ))}
-        </div>
+        cards.length === 0 ? (
+          <Panel title={tab}>
+            <p className="py-8 text-center text-sm text-muted-foreground">暂无{tab}记录。</p>
+          </Panel>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {cards.map((m) => (
+              <Panel key={m.id} className="hover-elevate">
+                <Image src={m.image} alt={m.name} className="h-36 w-full rounded-lg object-cover" />
+                <div className="mt-3 flex items-center justify-between">
+                  <p className="font-medium">{m.name}</p>
+                  <button type="button" onClick={() => toggleLike(m.id)} className="text-muted-foreground hover:text-primary">
+                    <Star className={cn("size-4", liked[m.id] && "fill-primary text-primary")} />
+                  </button>
+                </div>
+                <p className="text-xs text-muted-foreground">{m.author} · {m.version}</p>
+                <div className="mt-3 flex gap-2">
+                  <Button size="sm" variant="outline" onClick={() => navigate(`/community/${m.id}`)}>查看</Button>
+                  <Button size="sm" variant="ghost" className="text-destructive" onClick={() => toast.info("已取消收藏（可撤销）")}>取消收藏</Button>
+                </div>
+              </Panel>
+            ))}
+          </div>
+        )
       )}
     </div>
   );

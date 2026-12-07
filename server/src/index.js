@@ -1,12 +1,13 @@
 import express from "express";
 import cors from "cors";
+import crypto from "node:crypto";
 import "dotenv/config";
 import { getPool, initDatabase } from "./db.js";
 import { seedIfEmpty } from "./seed.js";
 import {
   mapProfile, mapProject, mapCart, mapOrder, mapCommunity, mapDevice,
   mapTask, mapRisk, mapSlicePart, mapTrialPart, mapSurfaceRule, mapCurrentProject,
-  mapUser, mapFavorite,
+  mapUser, mapFavorite, parseJson,
 } from "./mappers.js";
 
 const app = express();
@@ -25,6 +26,42 @@ const query = async (sql, params) => {
   const { rows } = await getPool().query(sql, params);
   return rows;
 };
+
+// ── 商户鉴权：HMAC 自签 token（无额外依赖）。原型阶段仍按邮箱 + role 判定，
+// 不落密码哈希；token 仅作会话凭证。生产环境应替换为 JWT/会话并加密码哈希。
+const ADMIN_SECRET = process.env.ADMIN_SECRET || crypto.randomBytes(32).toString("hex");
+
+const signToken = (userId) => {
+  const sig = crypto.createHmac("sha256", ADMIN_SECRET).update(userId).digest("hex");
+  return `${userId}.${sig}`;
+};
+
+const verifyToken = (token) => {
+  if (!token || typeof token !== "string") return null;
+  const [userId, sig] = token.split(".");
+  if (!userId || !sig || userId.includes(".")) return null;
+  const expected = crypto.createHmac("sha256", ADMIN_SECRET).update(userId).digest("hex");
+  // 先校验签名为合法 64 位十六进制，避免 Buffer.from 静默忽略非法字符。
+  if (sig.length !== expected.length || !/^[0-9a-f]+$/.test(sig)) return null;
+  const a = Buffer.from(sig, "hex");
+  const b = Buffer.from(expected, "hex");
+  if (!crypto.timingSafeEqual(a, b)) return null;
+  return userId;
+};
+
+// 受保护的 /api/admin/* 接口统一经此中间件校验：Bearer token 有效且账号为商户。
+async function requireAdmin(req, res, next) {
+  try {
+    const header = req.headers.authorization || "";
+    const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
+    const userId = verifyToken(token);
+    if (!userId) return res.status(401).json({ error: "未登录或登录已失效" });
+    const rows = await query("SELECT * FROM users WHERE id = $1 AND role = 'merchant' LIMIT 1", [userId]);
+    if (rows.length === 0) return res.status(403).json({ error: "无商户权限" });
+    req.adminUser = mapUser(rows[0]);
+    next();
+  } catch (e) { next(e); }
+}
 
 // ── 只读清单 ──────────────────────────────────────────────────────────────
 app.get("/api/health", (_req, res) => res.json({ ok: true, service: "curvia-server" }));
@@ -52,6 +89,31 @@ app.get("/api/orders", async (_req, res, next) => {
 app.get("/api/community", async (_req, res, next) => {
   try { res.json((await query("SELECT * FROM community_models ORDER BY likes DESC")).map(mapCommunity)); }
   catch (e) { next(e); }
+});
+
+app.get("/api/favorites", async (_req, res, next) => {
+  try {
+    const rows = await query(
+      `SELECT f.id, f.user_id, f.model_id, f.created_at,
+        c.name, c.author, c.version, c.image, c.method, c.license, c.tags, c.likes
+       FROM favorites f LEFT JOIN community_models c ON c.id = f.model_id
+       ORDER BY f.created_at DESC`,
+    );
+    res.json(rows.map((f) => ({
+      id: f.id,
+      userId: f.user_id ?? null,
+      modelId: f.model_id ?? "",
+      createdAt: f.created_at ?? "",
+      name: f.name ?? "",
+      author: f.author ?? "",
+      version: f.version ?? "",
+      image: f.image ?? "",
+      method: f.method ?? "",
+      license: f.license ?? "",
+      tags: parseJson(f.tags),
+      likes: Number(f.likes ?? 0),
+    })));
+  } catch (e) { next(e); }
 });
 
 app.get("/api/devices", async (_req, res, next) => {
@@ -141,7 +203,7 @@ app.delete("/api/cart", async (_req, res, next) => {
   } catch (e) { next(e); }
 });
 
-// ── 商户后台：单一内置商户（原型简化，不落密码哈希、不做服务端会话）───────────
+// ── 商户后台：单一内置商户（原型简化，不落密码哈希；登录后签发 HMAC token，其余接口经 requireAdmin 校验）──
 app.post("/api/admin/login", async (req, res, next) => {
   try {
     const { email } = req.body || {};
@@ -149,9 +211,12 @@ app.post("/api/admin/login", async (req, res, next) => {
     const rows = await query("SELECT * FROM users WHERE email = $1 AND role = 'merchant' LIMIT 1", [email]);
     if (rows.length === 0) return res.status(401).json({ error: "商户账号不存在或未授权" });
     const u = rows[0];
-    res.json({ ...mapUser(u), token: "admin-demo-token" });
+    res.json({ ...mapUser(u), token: signToken(u.id) });
   } catch (e) { next(e); }
 });
+
+// 除登录外，所有 /api/admin/* 接口都必须经过商户鉴权。
+app.use("/api/admin", requireAdmin);
 
 app.get("/api/admin/overview", async (_req, res, next) => {
   try {

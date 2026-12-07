@@ -28,6 +28,11 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
     ...options,
   });
   if (!res.ok) {
+    // 401：token 失效或未携带，清凭证并通知 AuthContext 退回登录页。
+    if (res.status === 401) {
+      clearToken();
+      window.dispatchEvent(new Event("curvia-admin-logout"));
+    }
     const body = await res.json().catch(() => ({}));
     throw new Error(body.error || `请求失败 ${res.status}`);
   }

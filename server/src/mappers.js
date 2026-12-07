@@ -1,6 +1,6 @@
 // 数据库行（下划线列名）→ 前端驼峰模型；JSON 字段在这里解析。
 
-const parseJson = (v) => {
+export const parseJson = (v) => {
   if (v == null) return [];
   if (typeof v === "string") {
     try { return JSON.parse(v); } catch { return []; }

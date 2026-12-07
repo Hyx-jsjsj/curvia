@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from "react";
 import { adminApi, clearToken, setToken } from "@/lib/api";
 import type { AdminUser } from "@/lib/types";
 
@@ -34,11 +34,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return next;
   };
 
-  const logout = () => {
+  const logout = useCallback(() => {
     clearToken();
     localStorage.removeItem(SESSION_KEY);
     setSession(null);
-  };
+  }, []);
+
+  // 后端返回 401 时，api 层派发事件，这里同步清会话并由 RequireAuth 退回登录页。
+  useEffect(() => {
+    const onUnauthorized = () => logout();
+    window.addEventListener("curvia-admin-logout", onUnauthorized);
+    return () => window.removeEventListener("curvia-admin-logout", onUnauthorized);
+  }, [logout]);
 
   return <AuthContext.Provider value={{ session, login, logout }}>{children}</AuthContext.Provider>;
 }

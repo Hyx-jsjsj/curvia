@@ -42,6 +42,7 @@ C 端静态站点 ─┐
 | `PG_SSL` | 云库默认 `require`；本地 Postgres 设 `disable` |
 | `PORT` | 平台自动注入，无需手填；本地默认 4100 |
 | `CORS_ORIGINS` | 两个前端公网域名，逗号分隔；上线后必须收敛，不再留空放开 |
+| `ADMIN_SECRET` | 商户后台 token 的 HMAC 签名密钥；不配置时进程内随机生成（重启后旧 token 失效）。生产环境应配置固定随机串 |
 
 当前 `CORS_ORIGINS`：
 `https://lustrous-kataifi-8bec22.netlify.app,https://scintillating-clafoutis-095a86.netlify.app`
@@ -112,6 +113,18 @@ VITE_API_BASE=https://curvia-server-production.up.railway.app/api npm run build
 - Neon 免费：每项目 100 CU-hours、1GB 存储，空闲约 5 分钟挂起、唤醒为秒级。
 - 免费额度不保证常驻在线；正式商用需升级付费或换常驻方案。
 
+## 当前数据接入情况
+
+**已接入后端**（C 端 context 启动时拉取，失败回退内置 mock）：档案、项目、社区模型、收藏、风险、设备、工序、分片、试片、表面规则、当前项目、购物车、订单。
+
+**页面绑定**：收藏页「收藏」标签读取真实收藏记录并关联社区模型；其余清单页此前已接入。
+
+**尚未接入（后端表/接口已就绪，页面仍为演示文案）**：
+
+- 收藏页「已使用」标签：无后端「使用记录」表，保留演示快照。
+- 分片明细、试片网格、表面规则阈值：只读接口已就绪并进入 context（`sliceParts` / `trialPart` / `surfaceRule`），但切片、适配等子页面是交互演示界面，尚未渲染这些明细字段，后续可直接从 context 取用。
+- 收藏/取消收藏写操作：后端目前只有只读收藏接口，点赞与取消收藏仍是前端本地状态。
+
 ## 本地开发
 
 本机需自行安装 Postgres（默认 5432），或直接把 `DATABASE_URL` 指向一个 Neon 开发库。`server/.env` 已按 Postgres 回退占位写好；`npm run reset-db` 会清空所有表，下次启动自动重建重灌种子（不再 `DROP DATABASE`）。
@@ -121,14 +134,14 @@ VITE_API_BASE=https://curvia-server-production.up.railway.app/api npm run build
 - [x] `DATABASE_URL` 只存在后端环境变量，不打进前端包、不进仓库
 - [x] `CORS_ORIGINS` 已收敛为真实前端域名，不再留空放开
 - [x] 前端 `VITE_API_BASE` 指向公网 HTTPS 后端，不再是 localhost
-- [ ] 登录替换原型简化鉴权（真实密码哈希 / 会话 / Token 校验）
-- [ ] 商户后台增加服务端权限校验，不能只靠前端隐藏路由
+- [ ] 登录替换原型简化鉴权（真实密码哈希 / 会话）；当前仍为邮箱直登、无密码
+- [x] 商户后台增加服务端权限校验：`/api/admin/*` 经 `requireAdmin` 中间件校验 Bearer token 与 `role=merchant`，前端隐藏路由之外有后端拦截
 - [ ] 隐私政策与用户告知齐备；只收集业务必要数据
 - [x] 两端分别构建部署，接口联调通过
 
 ## 边界提醒
 
 - `.env` 与数据库凭据不要外传、不要提交仓库。
-- 原型阶段的固定演示 token、免密登录不能用于生产。
+- 原型阶段为邮箱直登、无密码哈希；商户 token 是进程内 HMAC 自签的会话凭证，二者都不能用于生产，正式上线需替换为密码哈希 + 服务端会话或标准 JWT。
 - C 端部分页面在后端不可达时会降级到内置 mock；生产环境需统一数据源并去掉降级。
 - 行为埋点、客户数据导出/删除等能力当前未实现，上线前需单独评估合规与权限。
