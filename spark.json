@@ -1,0 +1,25 @@
+{
+  "app": {
+    "id": "app_17k8cpf92k7",
+    "online_url": "https://zcnsmtoeakmw.doubao.link/app/app_17k8cpf92k7"
+  },
+  "build": {
+    "command": [
+      "npm",
+      "run",
+      "build"
+    ],
+    "output": "dist/output",
+    "output_cdn": "dist/output_resource"
+  },
+  "dev": {
+    "command": [
+      "npm",
+      "run",
+      "dev"
+    ],
+    "port": 28417
+  },
+  "stack": "react-standard-webapp",
+  "version": "0.1.3"
+}
