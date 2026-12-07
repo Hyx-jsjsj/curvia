@@ -50,6 +50,7 @@ Thumbs.db
 tmp/
 temp/
 .playwright-cli/
+_deploy_zips/
 
 # Lock files (keep package-lock.json for consistent installs)
 yarn.lock
