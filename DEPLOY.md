@@ -130,7 +130,7 @@ VITE_API_BASE=https://curvia-server-production.up.railway.app/api npm run build
 **尚未接入 / 仍是原型演示**：
 
 - 收藏页「已使用」标签：无后端「使用记录」表，保留演示快照。
-- 分片明细、试片网格、表面规则阈值：只读接口已就绪并进入 context（`sliceParts` / `trialPart` / `surfaceRule`），但切片、适配等子页面是交互演示界面，尚未渲染这些明细字段，后续可直接从 context 取用。
+- 切片工作台 `/slice` 已落地：概览页聚合参数→计算→预览→预检→导出五步入口，并从 context 读取分片计数、试片与表面规则；最终预检 `/slice/precheck` 的风险表格接 `risks` 真实数据（阻断 / 需调整 / 通过计数与结论联动）。分片逐条明细网格、试片网格与规则阈值的逐字段渲染仍为演示界面，后续可直接从 `sliceParts` / `trialPart` / `surfaceRule` 取用。
 - 账号体系：仍是邮箱直登、无密码哈希；C 端写接口不带会话 token，`user_id` 为可选归属字段，未做多用户隔离。
 - 文件上传（参考图 / 模型文件 / 授权凭证）、真实支付回调、发布审核流转、数据删除与编辑接口均未实现；发布的「版本说明 / 来源」等字段当前未单独建列落库。
 
