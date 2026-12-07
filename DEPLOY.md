@@ -1,10 +1,21 @@
-# 上线部署说明（方案一：Render 后端 + Neon Postgres + 前端静态托管）
+# 上线部署说明（Railway 后端 + Neon Postgres + Netlify 静态站点）
+
+## 当前线上地址（原型演示）
+
+| 端 | 地址 | 托管 |
+|---|---|---|
+| C 端静态站点 | https://lustrous-kataifi-8bec22.netlify.app | Netlify（免费，公开） |
+| 商户后台静态站点 | https://scintillating-clafoutis-095a86.netlify.app | Netlify（免费，公开） |
+| 后端 API | https://curvia-server-production.up.railway.app | Railway（试用额度） |
+| 数据库 | Neon 免费 Postgres（连接串仅存后端环境变量与本地 `server/.env`，不入库、不外传） | Neon |
+
+健康检查：`https://curvia-server-production.up.railway.app/api/health` → `{ "ok": true, "service": "curvia-server" }`。
 
 ## 架构
 
 ```
 C 端静态站点 ─┐
-              ├─HTTPS─▶ Render 免费 Web Service（Express）─▶ Neon 免费 Postgres
+              ├─HTTPS─▶ Railway Web Service（Express）─▶ Neon 免费 Postgres
 商户后台静态站点 ─┘
 ```
 
@@ -12,82 +23,92 @@ C 端静态站点 ─┐
 - 数据库：Neon 免费 Postgres；表结构与种子由后端首次启动自动建表、灌库。
 - 前端：C 端根目录、商户后台 `admin/`，各自构建为静态站点，构建期注入后端公网地址。
 
-> 本运行时未绑定 Render / Neon / 静态托管平台的自动部署工具，**平台注册、建库、连仓库、填环境变量这几步需在官网控制台手动完成**；工程侧代码与配置已按下面要求就绪。
-
 ## 已完成的代码适配
 
 - 数据层从 `mysql2` 切换到 `pg` 驱动；连接优先读 `DATABASE_URL`，未配置时用 `DB_*` 回退拼装。
-- `sql/schema.sql` 已改写为 Postgres 方言（`JSONB` / `NUMERIC` / `TIMESTAMPTZ` / `CHECK` 约束，去掉 MySQL 反引号与 `ENUM`）。
-- 全部查询占位符由 `?` 改为 `$n`，结果集按 pg 的 `{ rows }` 解包；JSON 列直传 JS 值、读取时兼容原生对象与字符串。
+- `sql/schema.sql` 为 Postgres 方言（`JSONB` / `NUMERIC` / `TIMESTAMPTZ` / `CHECK` 约束）。
+- 查询占位符 `$n`，结果集按 pg 的 `{ rows }` 解包；JSONB 列写入前 `JSON.stringify`，读取时兼容原生对象与字符串。
 - 不再自动 `CREATE DATABASE`（Neon 库已预建，账号通常无建库权限）。
 - 后端监听 `0.0.0.0`；CORS 支持 `CORS_ORIGINS` 白名单，留空仅开发放开。
-- 已带 `render.yaml` 蓝图、`server/Dockerfile`（备用）、`server/.env.example`。
+- `server/Dockerfile`（备用）、`server/.env.example` 已保留；`render.yaml` 为备用蓝图。
 
 ## 环境变量
 
-### 后端（Render 环境变量，不打进前端包）
+### 后端（Railway 服务变量，不打进前端包）
 
 | 变量 | 说明 |
 |---|---|
 | `DATABASE_URL` | Neon 连接串，形如 `postgresql://user:pass@ep-xxxx.region.aws.neon.tech/dbname?sslmode=require` |
 | `PG_SSL` | 云库默认 `require`；本地 Postgres 设 `disable` |
-| `PORT` | Render 自动注入，无需手填；本地默认 4100 |
+| `PORT` | 平台自动注入，无需手填；本地默认 4100 |
 | `CORS_ORIGINS` | 两个前端公网域名，逗号分隔；上线后必须收敛，不再留空放开 |
+
+当前 `CORS_ORIGINS`：
+`https://lustrous-kataifi-8bec22.netlify.app,https://scintillating-clafoutis-095a86.netlify.app`
 
 ### 前端构建期注入
 
 | 变量 | 说明 |
 |---|---|
-| `VITE_API_BASE` | 公网后端接口地址，如 `https://curvia-server.onrender.com/api` |
+| `VITE_API_BASE` | 公网后端接口地址，如 `https://curvia-server-production.up.railway.app/api` |
 
 C 端 `src/lib/api.ts`、后台 `admin/src/lib/api.ts` 均读取该变量；未配置时默认 `http://localhost:4100/api`。
 
-## 部署步骤
+## 部署步骤（本次实际采用）
 
 ### 1. 准备 Git 仓库
 
-Render 与静态托管都通过 Git 仓库构建。先把本工程推到 GitHub / GitLab（私有仓库即可），确保 `server/node_modules`、两端 `dist`、`.env` 不被提交（已在 `.gitignore` 忽略）。
+工程已推到 GitHub 私有仓 `Hyx-jsjsj/curvia`（branch `main`）。确保 `server/node_modules`、两端 `dist`、`.env` 不被提交（已在 `.gitignore` 忽略）。
 
 ### 2. Neon 建库
 
-1. 注册 Neon，新建一个 Postgres 项目，复制连接串（带 `?sslmode=require`）。
-2. 库名沿用默认即可，无需手动建表——后端首次启动会执行 `schema.sql` 并灌种子。
+注册 Neon，新建 Postgres 项目，复制连接串（带 `?sslmode=require`）。库名沿用默认即可，无需手动建表——后端首次启动执行 `schema.sql` 并灌种子。
 
-### 3. Render 部署后端
+### 3. Railway 部署后端
 
-方式一（蓝图）：仓库根目录已带 `render.yaml`，Render 选 `Blueprint` 导入仓库即可识别。
+1. GitHub 登录 Railway，从 GitHub 仓库 `curvia` 新建服务。
+2. Root Directory：`server`；Build Command：`npm install`；Start Command：`npm start`；健康检查路径 `/api/health`。
+3. 服务变量：`DATABASE_URL`、`PG_SSL=require`、`CORS_ORIGINS`（前端域名确定后再填）。
+4. 在 Settings → Networking 生成公网域名。
 
-方式二（手动）：新建 Web Service → 连接仓库 →
-- Root Directory：`server`
-- Build Command：`npm install`
-- Start Command：`npm start`
-- 环境变量：填 `DATABASE_URL`、`PG_SSL=require`、`CORS_ORIGINS`（前端域名确定后再填）。
+部署后访问 `/api/health` 返回 `{ "ok": true }` 即后端通；再验 `/api/community`、`/api/devices`、`/api/admin/overview` 等接口公网可达。
 
-部署后访问 `https://<后端域名>/api/health`，返回 `{ "ok": true, ... }` 即后端通；再验 `/api/admin/overview` 等接口公网可达。
+> 备注：Node 侧连接串去掉了 `channel_binding=require` 参数，仅保留 `sslmode=require`，以兼容 node-postgres 解析。
 
-### 4. 部署两个前端静态站点
+### 4. 本地构建两个前端静态产物
 
-任选 Vercel / Netlify / Cloudflare Pages，分别新建项目、连接同一仓库：
+后端公网地址确定后，在本地注入 `VITE_API_BASE` 构建：
 
-**C 端**
-- Root Directory：仓库根目录
-- Build Command：`npm run build`
-- Output Directory：`dist`
-- 环境变量：`VITE_API_BASE=https://<后端域名>/api`
+**C 端**（通用静态托管需禁用妙搭产物分层，保留标准 `dist/client`）：
 
-**商户后台 `admin/`**
-- Root Directory：`admin`
-- Build Command：`npm run build`
-- Output Directory：`dist`
-- 环境变量：`VITE_API_BASE=https://<后端域名>/api`
+```bash
+# 工程根目录
+DISABLE_MIAODA_OUTPUT=1 VITE_API_BASE=https://curvia-server-production.up.railway.app/api npm run build
+```
 
-### 5. 回写跨域
+**商户后台**：
 
-拿到两个前端公网域名后，回到 Render 把 `CORS_ORIGINS` 填成这两个域名（逗号分隔），重启后端。
+```bash
+cd admin
+VITE_API_BASE=https://curvia-server-production.up.railway.app/api npm run build
+```
+
+两端产物根目录均带 `public/_redirects`（`/* /index.html 200`），保证 history 路由刷新不 404。
+
+### 5. Netlify Drop 上传
+
+1. GitHub 登录 Netlify（免信用卡，Free 团队）。
+2. 进入 `app.netlify.com/drop`，分别把 C 端 `dist/client` 与 `admin/dist` 打成 zip 上传（或直接拖文件夹）。
+3. 站点默认私有；在 Manage → Who can see it 里把 Production visibility 改为 **Public**。
+
+### 6. 回写跨域
+
+拿到两个前端公网域名后，在 Railway 服务变量里把 `CORS_ORIGINS` 填成这两个域名（逗号分隔），保存并重启后端。已验证：匹配域名回显 `Access-Control-Allow-Origin`，未知来源不回显。
 
 ## 免费层局限（原型 / 答辩演示可接受，不适合正式商用）
 
-- Render 免费 Web Service：约 15 分钟无活动休眠，下次访问冷启动慢几秒。
+- Railway：试用额度 `$5 / 30 天`，额度用尽后服务暂停；长期常驻需升级付费。
+- Netlify Free：静态托管免费，带宽与构建次数有免费额度限制。
 - Neon 免费：每项目 100 CU-hours、1GB 存储，空闲约 5 分钟挂起、唤醒为秒级。
 - 免费额度不保证常驻在线；正式商用需升级付费或换常驻方案。
 
@@ -97,16 +118,17 @@ Render 与静态托管都通过 Git 仓库构建。先把本工程推到 GitHub 
 
 ## 上线前检查清单
 
-- [ ] `DATABASE_URL` 只存在后端环境变量，不打进前端包、不进仓库
-- [ ] `CORS_ORIGINS` 已收敛为真实前端域名，不再留空放开
-- [ ] 前端 `VITE_API_BASE` 指向公网 HTTPS 后端，不再是 localhost
+- [x] `DATABASE_URL` 只存在后端环境变量，不打进前端包、不进仓库
+- [x] `CORS_ORIGINS` 已收敛为真实前端域名，不再留空放开
+- [x] 前端 `VITE_API_BASE` 指向公网 HTTPS 后端，不再是 localhost
 - [ ] 登录替换原型简化鉴权（真实密码哈希 / 会话 / Token 校验）
 - [ ] 商户后台增加服务端权限校验，不能只靠前端隐藏路由
 - [ ] 隐私政策与用户告知齐备；只收集业务必要数据
-- [ ] 两端分别构建部署，接口联调通过
+- [x] 两端分别构建部署，接口联调通过
 
 ## 边界提醒
 
 - `.env` 与数据库凭据不要外传、不要提交仓库。
 - 原型阶段的固定演示 token、免密登录不能用于生产。
+- C 端部分页面在后端不可达时会降级到内置 mock；生产环境需统一数据源并去掉降级。
 - 行为埋点、客户数据导出/删除等能力当前未实现，上线前需单独评估合规与权限。

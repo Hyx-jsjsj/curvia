@@ -115,8 +115,12 @@ function collectRoutePaths(srcDir: string): string[] {
   return [...paths];
 }
 
+// 通用静态托管（Netlify Drop 等）：设 DISABLE_MIAODA_OUTPUT=1 时跳过妙搭产物分层，
+// 保留标准 Vite 产物 dist/client（index.html 与 assets 同级）。
+const useMiaodaOutput = process.env.DISABLE_MIAODA_OUTPUT !== "1";
+
 export default defineConfig(({ command }) => ({
-  plugins: [react(), tailwindcss(), miaodaOutputPlugin(), sparkJsonPlugin()],
+  plugins: [react(), tailwindcss(), ...(useMiaodaOutput ? [miaodaOutputPlugin()] : []), sparkJsonPlugin()],
   // 生产构建：JS/CSS 引用带 CDN 前缀（无 CDN 时退回 base path）；dev 恒为 /
   base: command === 'build' ? cdnPrefix || basePath : '/',
   define: {
