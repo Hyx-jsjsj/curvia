@@ -11,6 +11,7 @@ import ProjectsPage from "@/pages/ProjectsPage";
 import ProfilesPage from "@/pages/ProfilesPage/ProfilesPage";
 import NewProfilePage from "@/pages/NewProfilePage/NewProfilePage";
 import NewProjectPage from "@/pages/model/NewProjectPage";
+import ModelOverviewPage from "@/pages/model/ModelOverviewPage";
 import ReferenceUploadPage from "@/pages/model/ReferenceUploadPage";
 import GeneratingPage from "@/pages/model/GeneratingPage";
 import ModelPreviewPage from "@/pages/model/ModelPreviewPage";
@@ -75,6 +76,7 @@ export default function App() {
             <Route path="projects" element={<ProjectsPage />} />
             <Route path="profiles" element={<ProfilesPage />} />
             <Route path="profiles/new" element={<NewProfilePage />} />
+            <Route path="model" element={<ModelOverviewPage />} />
             <Route path="model/new" element={<NewProjectPage />} />
             <Route path="model/upload" element={<ReferenceUploadPage />} />
             <Route path="model/import" element={<ImportModelPage />} />
