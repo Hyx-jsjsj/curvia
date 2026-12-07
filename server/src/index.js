@@ -223,14 +223,14 @@ app.post("/api/favorites", async (req, res, next) => {
   try {
     const { userId, modelId } = req.body || {};
     if (!modelId) return res.status(400).json({ error: "modelId 不能为空" });
+    // favorites.user_id 为 NOT NULL；原型未登录时归到内置演示用户，与种子口径一致。
+    const uid = userId || "u-lin";
 
-    const dup = userId
-      ? await query("SELECT * FROM favorites WHERE user_id = $1 AND model_id = $2 LIMIT 1", [userId, modelId])
-      : await query("SELECT * FROM favorites WHERE model_id = $1 LIMIT 1", [modelId]);
+    const dup = await query("SELECT * FROM favorites WHERE user_id = $1 AND model_id = $2 LIMIT 1", [uid, modelId]);
     if (dup.length) return res.status(200).json(await findFavoriteWithModel(dup[0].id));
 
     const id = `fav-${Date.now()}`;
-    await query("INSERT INTO favorites (id, user_id, model_id) VALUES ($1, $2, $3)", [id, userId || null, modelId]);
+    await query("INSERT INTO favorites (id, user_id, model_id) VALUES ($1, $2, $3)", [id, uid, modelId]);
     res.status(201).json(await findFavoriteWithModel(id));
   } catch (e) { next(e); }
 });
