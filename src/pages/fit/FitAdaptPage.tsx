@@ -3,10 +3,10 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Panel, PageHeader, Viewport } from "@/components/ui/page";
 import { Dialog, DialogContent, DialogFooter, DialogTitle } from "@/components/ui/dialog";
+import ModelViewer from "@/components/three/ModelViewer";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { asset } from "@/data/mock";
 import { cn } from "@/lib/utils";
 
 const LOCKS = ["锁定刘海轮廓", "锁定发型外轮廓", "锁定发束"];
@@ -20,7 +20,7 @@ export default function FitAdaptPage() {
   const navigate = useNavigate();
   const [lock, setLock] = useState("锁定刘海轮廓");
   const [agreed, setAgreed] = useState(false);
-  const [conflictOpen, setConflictOpen] = useState(true);
+  const [conflictOpen, setConflictOpen] = useState(false);
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 p-8">
@@ -39,8 +39,9 @@ export default function FitAdaptPage() {
             </Panel>
             <span className="rounded-md bg-accent px-2 py-1 text-xs text-accent-foreground">项目副本 · FIT-v02</span>
           </div>
-          <Viewport image={asset("model-blue.png")} label="叠加视窗" className="h-[460px]">
-            <span className="absolute left-3 top-3 rounded-md border border-border bg-card/90 px-2 py-1 text-xs">造型与数字参考头模叠加</span>
+          <Viewport label="叠加视窗" className="h-[460px]">
+            <ModelViewer src="/three/wig-rem.bin" className="absolute inset-0" color="#99b3dc" />
+            <span className="absolute left-3 top-3 rounded-md border border-border bg-card/90 px-2 py-1 text-xs">造型与数字参考头模叠加 · 可拖拽旋转</span>
             <span className="absolute bottom-3 left-3 flex items-center gap-2 rounded-md border border-border bg-card/90 px-2 py-1 text-xs">
               <input type="checkbox" defaultChecked /> 数字头模（参考）
               <input type="checkbox" /> 待适配造型

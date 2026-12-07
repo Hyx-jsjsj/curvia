@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Panel, Viewport, ViewControls, InfoRow } from "@/components/ui/page";
 import { Dialog, DialogContent, DialogFooter, DialogTitle } from "@/components/ui/dialog";
-import { asset } from "@/data/mock";
+import ModelViewer from "@/components/three/ModelViewer";
 import { cn } from "@/lib/utils";
 import { Undo2, Redo2 } from "lucide-react";
 import { toast } from "sonner";
@@ -71,8 +71,9 @@ export default function ModelEditPage() {
       </div>
 
       <div className="flex min-h-0 flex-1">
-        <Viewport image={asset("model-blue.png")} label="编辑视窗" className="m-4 flex-1 rounded-lg">
-          <span className="absolute left-3 top-3 rounded-md border border-border bg-card/90 px-2 py-1 text-xs">三维模型编辑 · 选中 H01A</span>
+        <Viewport label="编辑视窗" className="m-4 flex-1 rounded-lg">
+          <ModelViewer src="/three/wig-rem.bin" className="absolute inset-0" color="#99b3dc" />
+          <span className="absolute left-3 top-3 rounded-md border border-border bg-card/90 px-2 py-1 text-xs">三维模型编辑 · 选中 H01A · 可拖拽旋转 / 滚轮缩放</span>
           <div className="absolute bottom-3 left-3 flex items-center gap-4 rounded-md border border-border bg-card/90 px-3 py-1.5 text-xs text-muted-foreground">
             <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-primary" />目标模型</span>
             <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-secondary" />打印平台</span>

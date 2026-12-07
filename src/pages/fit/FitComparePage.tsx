@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Panel, PageHeader, InfoRow, Viewport } from "@/components/ui/page";
+import ModelViewer from "@/components/three/ModelViewer";
 import { asset } from "@/data/mock";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -46,8 +47,9 @@ export default function FitComparePage() {
             <span className="absolute left-3 top-3 rounded-md border border-border bg-card/90 px-2 py-1 text-xs">原作 · v1.2</span>
             <span className="absolute bottom-3 left-3 text-xs">原版 · 只读</span>
           </Viewport>
-          <Viewport image={asset("model-blue.png")} label="适配" className="h-[440px]">
-            <span className="absolute left-3 top-3 rounded-md border border-border bg-card/90 px-2 py-1 text-xs">适配 · FIT-v02</span>
+          <Viewport label="适配" className="h-[440px]">
+            <ModelViewer src="/three/wig-rem.bin" className="absolute inset-0" color="#99b3dc" />
+            <span className="absolute left-3 top-3 rounded-md border border-border bg-card/90 px-2 py-1 text-xs">适配 · FIT-v02 · 可拖拽旋转</span>
             <span className="absolute bottom-3 left-3 text-xs">适配版本</span>
           </Viewport>
         </div>
