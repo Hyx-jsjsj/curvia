@@ -64,7 +64,7 @@ export async function seedIfEmpty() {
       "community_models",
       ["id", "user_id", "name", "author", "version", "image", "method", "license", "tags", "likes"],
       COMMUNITY,
-      (m) => [m.id, m.userId ?? null, m.name, m.author, m.version, m.image, m.method, m.license, m.tags ?? [], m.likes],
+      (m) => [m.id, m.userId ?? null, m.name, m.author, m.version, m.image, m.method, m.license, JSON.stringify(m.tags ?? []), m.likes],
     );
   }
 
@@ -82,7 +82,7 @@ export async function seedIfEmpty() {
       "devices",
       ["id", "name", "model", "mode", "axis", "nozzle", "workspace", "modes", "firmware"],
       DEVICES,
-      (d) => [d.id, d.name, d.model, d.mode, d.axis, d.nozzle, d.workspace, d.modes ?? [], d.firmware],
+      (d) => [d.id, d.name, d.model, d.mode, d.axis, d.nozzle, d.workspace, JSON.stringify(d.modes ?? []), d.firmware],
     );
   }
 
