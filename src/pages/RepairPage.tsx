@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Panel, PageHeader, InfoRow, Viewport } from "@/components/ui/page";
 import { Dialog, DialogContent, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { asset } from "@/data/mock";
+import ModelViewer from "@/components/three/ModelViewer";
+import { partMeshUrl } from "@/three/assembly";
 import { cn } from "@/lib/utils";
 
 const PARTS = ["H08A 遮眼刘海外侧 · 顶段", "H09A 遮眼刘海内侧 · 顶段"];
@@ -24,8 +25,9 @@ export default function RepairPage() {
       />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
-        <Viewport image={asset("model-blue.png")} label="补打视窗" className="h-[520px]">
-          <span className="absolute left-3 top-3 rounded-md border border-border bg-card/90 px-2 py-1 text-xs">装配归档 · ARC-0108</span>
+        <Viewport label="补打视窗" className="h-[520px]">
+          <ModelViewer src={partMeshUrl(sel.slice(0, 4))} rotateX className="absolute inset-0" color="#95b4cc" />
+          <span className="absolute left-3 top-3 rounded-md border border-border bg-card/90 px-2 py-1 text-xs">装配归档 · ARC-0108 · 可拖拽旋转</span>
         </Viewport>
 
         <div className="space-y-6">

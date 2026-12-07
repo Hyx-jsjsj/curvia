@@ -6,18 +6,25 @@ import { fetchGeometry, fitCamera } from "@/three/loaders";
 export type MeshStats = { vertices: number; triangles: number };
 
 type Props = {
-  /** 网格静态路径（.stl / .obj / .3mf / .bin）；不传则只渲染空场景。 */
+  /** 单个网格静态路径（.stl / .obj / .3mf / .bin）；不传则只渲染空场景。 */
   src?: string;
+  /** 多分片装配：按顺序加载到同一装配体，分片按 STL 约定绕 X 轴转 90°。 */
+  srcs?: string[];
+  /** 单个 STL 分片是否绕 X 轴转 90°（与装配体保持同一朝向）。 */
+  rotateX?: boolean;
   color?: string;
   className?: string;
   /** 坐标系：附件网格以 Z 向上。 */
   zUp?: boolean;
+  /** 进入视图后缓慢自转一圈，用户首次拖拽即停止；用于提示这是可交互三维模型。 */
+  autoRotate?: boolean;
   onStats?: (s: MeshStats | null) => void;
 };
 
-export default function ModelViewer({ src, color = "#95b4cc", className, zUp = true, onStats }: Props) {
+export default function ModelViewer({ src, srcs, color = "#95b4cc", className, zUp = true, rotateX = false, autoRotate = false, onStats }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [error, setError] = useState("");
+  const partsKey = srcs ? srcs.join("|") : "";
 
   useEffect(() => {
     const el = containerRef.current;
@@ -44,6 +51,10 @@ export default function ModelViewer({ src, color = "#95b4cc", className, zUp = t
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
+    controls.autoRotate = autoRotate;
+    controls.autoRotateSpeed = 1.1;
+    const stopAuto = () => { controls.autoRotate = false; };
+    controls.addEventListener("start", stopAuto);
 
     let raf = 0;
     const draw = () => {
@@ -63,26 +74,39 @@ export default function ModelViewer({ src, color = "#95b4cc", className, zUp = t
     obs.observe(el);
     resize();
 
-    let mesh: THREE.Mesh | null = null;
+    const material = new THREE.MeshStandardMaterial({ color, side: THREE.DoubleSide, roughness: 0.65 });
+    const meshes: THREE.Mesh[] = [];
     let disposed = false;
 
+    const addOne = async (url: string, rotateX: boolean) => {
+      const geo = await fetchGeometry(url);
+      if (disposed) { geo.dispose(); return; }
+      if (rotateX) geo.rotateX(Math.PI / 2);
+      const mesh = new THREE.Mesh(geo, material);
+      meshes.push(mesh);
+      root.add(mesh);
+    };
+
     (async () => {
-      if (!src) return;
       try {
-        const geo = await fetchGeometry(src);
-        if (disposed) {
-          geo.dispose();
+        if (src) {
+          await addOne(src, rotateX);
+        } else if (partsKey) {
+          const urls = partsKey.split("|").filter(Boolean);
+          await Promise.all(urls.map((u) => addOne(u, true)));
+        } else {
           return;
         }
-        const mat = new THREE.MeshStandardMaterial({ color, side: THREE.DoubleSide, roughness: 0.65 });
-        mesh = new THREE.Mesh(geo, mat);
-        root.add(mesh);
+        if (disposed) return;
         fitCamera(root, camera, controls);
-        const position = geo.getAttribute("position");
-        onStats?.({
-          vertices: position?.count ?? 0,
-          triangles: geo.index ? geo.index.count / 3 : (position?.count ?? 0) / 3,
+        let vertices = 0;
+        let triangles = 0;
+        meshes.forEach((m) => {
+          const p = m.geometry.getAttribute("position");
+          vertices += p?.count ?? 0;
+          triangles += m.geometry.index ? m.geometry.index.count / 3 : (p?.count ?? 0) / 3;
         });
+        onStats?.({ vertices, triangles });
       } catch (e) {
         if (!disposed) setError(e instanceof Error ? e.message : "网格加载失败");
       }
@@ -94,18 +118,14 @@ export default function ModelViewer({ src, color = "#95b4cc", className, zUp = t
       disposed = true;
       cancelAnimationFrame(raf);
       obs.disconnect();
+      controls.removeEventListener("start", stopAuto);
       controls.dispose();
-      root.traverse((o) => {
-        const m = o as THREE.Mesh;
-        m.geometry?.dispose();
-        const mat = m.material as THREE.Material | THREE.Material[] | undefined;
-        if (Array.isArray(mat)) mat.forEach((x) => x.dispose());
-        else mat?.dispose();
-      });
+      meshes.forEach((m) => m.geometry.dispose());
+      material.dispose();
       renderer.dispose();
       if (renderer.domElement.parentElement === el) el.removeChild(renderer.domElement);
     };
-  }, [src, color, zUp, onStats]);
+  }, [src, partsKey, color, zUp, rotateX, autoRotate, onStats]);
 
   return (
     <div ref={containerRef} className={className} style={{ position: "relative", overflow: "hidden", width: "100%", height: "100%" }}>

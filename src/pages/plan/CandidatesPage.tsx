@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { WorkspaceShell, WorkspacePanel } from "@/components/WorkspaceShell";
 import { Viewport } from "@/components/ui/page";
-import { asset } from "@/data/mock";
+import ModelViewer from "@/components/three/ModelViewer";
+import { ASSEMBLY_PART_URLS } from "@/three/assembly";
 import { cn } from "@/lib/utils";
 
 const TABS = ["方案总览", "假发拆分", "逐件制造", "基底与定位", "连接与装配", "工装设计", "风险中心"];
@@ -66,8 +67,9 @@ export default function CandidatesPage() {
         </div>
       }
     >
-      <Viewport image={asset("model-blue.png")} label="候选视窗" className="h-full">
-        <span className="absolute left-3 top-3 rounded-md border border-border bg-card/90 px-2 py-1 text-xs">比较制造候选</span>
+      <Viewport label="候选视窗" className="h-full">
+        <ModelViewer srcs={ASSEMBLY_PART_URLS} className="absolute inset-0" color="#95b4cc" autoRotate />
+        <span className="absolute left-3 top-3 rounded-md border border-border bg-card/90 px-2 py-1 text-xs">比较制造候选 · 可拖拽旋转</span>
       </Viewport>
     </WorkspaceShell>
   );

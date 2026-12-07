@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { WorkspaceShell, WorkspacePanel } from "@/components/WorkspaceShell";
 import { Viewport, InfoRow } from "@/components/ui/page";
-import { asset } from "@/data/mock";
+import ModelViewer from "@/components/three/ModelViewer";
+import { ASSEMBLY_PART_URLS } from "@/three/assembly";
 
 const TABS = ["方案总览", "假发拆分", "逐件制造", "基底与定位", "连接与装配", "工装设计", "风险中心"];
 
@@ -76,8 +77,9 @@ export default function PlanOverviewPage() {
         </div>
       }
     >
-      <Viewport image={asset("model-blue.png")} label="方案预览" className="h-full">
-        <span className="absolute left-3 top-3 rounded-md border border-border bg-card/90 px-2 py-1 text-xs">制造方案预览 · v03</span>
+      <Viewport label="方案预览" className="h-full">
+        <ModelViewer srcs={ASSEMBLY_PART_URLS} className="absolute inset-0" color="#95b4cc" autoRotate />
+        <span className="absolute left-3 top-3 rounded-md border border-border bg-card/90 px-2 py-1 text-xs">制造方案预览 · v03 · 可拖拽旋转 / 滚轮缩放</span>
         <span className="absolute bottom-3 left-3 flex items-center gap-2 text-xs">
           <span className="flex items-center gap-1"><i className="size-2 rounded-sm bg-chart-1" />成品模块</span>
           <span className="flex items-center gap-1"><i className="size-2 rounded-sm bg-chart-4" />独立发束</span>

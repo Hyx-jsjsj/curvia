@@ -7,7 +7,8 @@ import { Viewport, InfoRow } from "@/components/ui/page";
 import { Dialog, DialogContent, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { asset } from "@/data/mock";
+import ModelViewer from "@/components/three/ModelViewer";
+import { BASE_MESH_URL } from "@/three/assembly";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -201,8 +202,9 @@ export default function SliceParamsPage() {
         </WorkspacePanel>
       }
     >
-      <Viewport image={asset("model-blue.png")} label="参数视窗" className="h-full">
-        <span className="absolute left-3 top-3 rounded-md border border-border bg-card/90 px-2 py-1 text-xs">基础打印参数</span>
+      <Viewport label="参数视窗" className="h-full">
+        <ModelViewer src={BASE_MESH_URL} className="absolute inset-0" color="#95b4cc" />
+        <span className="absolute left-3 top-3 rounded-md border border-border bg-card/90 px-2 py-1 text-xs">基础打印参数 · 可拖拽旋转</span>
       </Viewport>
 
       <Dialog open={deviceOpen} onOpenChange={setDeviceOpen}>

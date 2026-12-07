@@ -5,7 +5,8 @@ import { Badge } from "@/components/ui/badge";
 import { Panel, PageHeader, InfoRow, Viewport, ErrorAlert } from "@/components/ui/page";
 import { Progress } from "@/components/ui/progress";
 import { Dialog, DialogContent, DialogFooter, DialogTitle } from "@/components/ui/dialog";
-import { asset } from "@/data/mock";
+import ModelViewer from "@/components/three/ModelViewer";
+import { partMeshUrl } from "@/three/assembly";
 import { toast } from "sonner";
 
 const LOGS_ONLINE = [
@@ -76,8 +77,9 @@ export default function MonitorPage() {
               {offline ? "最后一条有效回执 17:10" : "H01A 左后侧 · 顶段 · 曲面实体切片"}
             </p>
           </Panel>
-          <Viewport image={asset("model-blue.png")} label="轨迹参考" className="h-64">
-            <span className="absolute left-3 top-3 rounded-md border border-border bg-card/90 px-2 py-1 text-xs">H01A 静态轨迹参考</span>
+          <Viewport label="轨迹参考" className="h-64">
+            <ModelViewer src={partMeshUrl("H01A")} rotateX className="absolute inset-0" color="#95b4cc" />
+            <span className="absolute left-3 top-3 rounded-md border border-border bg-card/90 px-2 py-1 text-xs">H01A 静态轨迹参考 · 可拖拽旋转</span>
           </Viewport>
         </div>
 

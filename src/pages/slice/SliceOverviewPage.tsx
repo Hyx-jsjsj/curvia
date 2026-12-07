@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { WorkspaceShell, WorkspacePanel } from "@/components/WorkspaceShell";
 import { Viewport, InfoRow } from "@/components/ui/page";
+import ModelViewer from "@/components/three/ModelViewer";
+import { ASSEMBLY_PART_URLS } from "@/three/assembly";
 import { useApp } from "@/context/useApp";
 import { cn } from "@/lib/utils";
 import type { RiskVerdict } from "@/data/types";
@@ -113,9 +115,10 @@ export default function SliceOverviewPage() {
       }
     >
       <div className="flex h-full flex-col gap-4">
-        <Viewport image={current.modelImage} label="切片工作台" className="flex-1">
+        <Viewport label="切片工作台" className="flex-1">
+          <ModelViewer srcs={ASSEMBLY_PART_URLS} className="absolute inset-0" color="#95b4cc" autoRotate />
           <span className="absolute left-3 top-3 rounded-md border border-border bg-card/90 px-2 py-1 text-xs">
-            切片与风险检查 · {current.version}
+            切片与风险检查 · {current.version} · 可拖拽旋转
           </span>
         </Viewport>
 

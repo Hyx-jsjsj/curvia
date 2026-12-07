@@ -5,7 +5,9 @@ import { Badge } from "@/components/ui/badge";
 import { WorkspaceShell, WorkspacePanel } from "@/components/WorkspaceShell";
 import { Viewport, InfoRow } from "@/components/ui/page";
 import { Dialog, DialogContent, DialogFooter, DialogTitle } from "@/components/ui/dialog";
-import { asset, type RiskVerdict } from "@/data/mock";
+import { type RiskVerdict } from "@/data/mock";
+import ModelViewer from "@/components/three/ModelViewer";
+import { ASSEMBLY_PART_URLS } from "@/three/assembly";
 import { useApp } from "@/context/useApp";
 import { cn } from "@/lib/utils";
 
@@ -91,8 +93,9 @@ export default function AnalysisPage() {
       }
     >
       <div className="flex h-full flex-col gap-4">
-        <Viewport image={asset("model-blue.png")} label="分析视窗" className="flex-1">
-          <span className="absolute left-3 top-3 rounded-md border border-border bg-card/90 px-2 py-1 text-xs">{risk.part}</span>
+        <Viewport label="分析视窗" className="flex-1">
+          <ModelViewer srcs={ASSEMBLY_PART_URLS} className="absolute inset-0" color="#95b4cc" />
+          <span className="absolute left-3 top-3 rounded-md border border-border bg-card/90 px-2 py-1 text-xs">{risk.part} · 可拖拽旋转</span>
         </Viewport>
         <div className="rounded-xl border border-card-border bg-card p-4">
           <p className="font-medium">{risk.check}</p>

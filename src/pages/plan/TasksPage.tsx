@@ -6,7 +6,8 @@ import { WorkspaceShell, WorkspacePanel } from "@/components/WorkspaceShell";
 import { Viewport, ErrorAlert } from "@/components/ui/page";
 import { Dialog, DialogContent, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { asset } from "@/data/mock";
+import ModelViewer from "@/components/three/ModelViewer";
+import { partMeshUrl } from "@/three/assembly";
 import { useApp } from "@/context/useApp";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -38,7 +39,7 @@ export default function TasksPage() {
   const [mode, setMode] = useState<"智能模式" | "专业模式">("专业模式");
   const [active, setActive] = useState("逐件制造");
   const [sel, setSel] = useState("H01A");
-  const [conflictOpen, setConflictOpen] = useState(true);
+  const [conflictOpen, setConflictOpen] = useState(false);
 
   const rows = tasks.map((t) => ({
     id: t.id,
@@ -137,8 +138,9 @@ export default function TasksPage() {
       }
     >
       <div className="flex h-full flex-col gap-4">
-        <Viewport image={asset("model-blue.png")} label="任务视窗" className="flex-1">
-          <span className="absolute left-3 top-3 rounded-md border border-border bg-card/90 px-2 py-1 text-xs">任务属性 · {task.id}</span>
+        <Viewport label="任务视窗" className="flex-1">
+          <ModelViewer src={partMeshUrl(sel)} rotateX className="absolute inset-0" color="#95b4cc" />
+          <span className="absolute left-3 top-3 rounded-md border border-border bg-card/90 px-2 py-1 text-xs">任务属性 · {task.id} · 可拖拽旋转</span>
         </Viewport>
         <div className="rounded-xl border border-card-border bg-card p-4">
           <div className="mb-3 flex items-center justify-between">

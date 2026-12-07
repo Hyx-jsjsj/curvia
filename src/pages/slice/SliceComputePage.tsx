@@ -6,7 +6,8 @@ import { WorkspaceShell, WorkspacePanel } from "@/components/WorkspaceShell";
 import { Viewport, InfoRow, ErrorAlert } from "@/components/ui/page";
 import { Dialog, DialogContent, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { Progress } from "@/components/ui/progress";
-import { asset } from "@/data/mock";
+import ModelViewer from "@/components/three/ModelViewer";
+import { BASE_MESH_URL } from "@/three/assembly";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
@@ -103,8 +104,9 @@ export default function SliceComputePage() {
         </WorkspacePanel>
       }
     >
-      <Viewport image={asset("model-blue.png")} label="计算视窗" className="h-full">
-        <span className="absolute left-3 top-3 rounded-md border border-border bg-card/90 px-2 py-1 text-xs">计算切片 · SL-v06</span>
+      <Viewport label="计算视窗" className="h-full">
+        <ModelViewer src={BASE_MESH_URL} className="absolute inset-0" color="#95b4cc" />
+        <span className="absolute left-3 top-3 rounded-md border border-border bg-card/90 px-2 py-1 text-xs">计算切片 · SL-v06 · 可拖拽旋转</span>
       </Viewport>
 
       <Dialog open={resultOpen} onOpenChange={setResultOpen}>
