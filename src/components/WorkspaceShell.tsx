@@ -101,7 +101,7 @@ export function WorkspaceShell({
       <div className="flex min-h-0 flex-1">
         {/* 对象树 */}
         {treeOpen && (
-          <aside className="w-60 shrink-0 space-y-4 overflow-y-auto border-r border-border bg-card p-3">
+          <aside className="w-48 shrink-0 space-y-4 overflow-y-auto border-r border-border bg-card p-3 xl:w-60">
             <button type="button" onClick={() => setTreeOpen(false)} className="ml-auto text-muted-foreground hover:text-foreground">
               <PanelLeftClose className="size-4" />
             </button>
@@ -141,7 +141,7 @@ export function WorkspaceShell({
         </div>
 
         {/* 右侧属性面板 */}
-        <aside className="w-80 shrink-0 overflow-y-auto border-l border-border bg-card p-4">
+        <aside className="w-64 shrink-0 overflow-y-auto border-l border-border bg-card p-4 xl:w-80">
           {rightPanel}
         </aside>
       </div>

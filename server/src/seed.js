@@ -146,14 +146,16 @@ export async function seedIfEmpty() {
   if ((await countRows("model_assets")) === 0) {
     const partAssets = SLICE_PARTS.map((p) => {
       const prefix = p.id.split("_")[0];
+      // 分片面数与顶点数来自 parts.json：A 段 2888 顶点 / 5772 面，B、C 段 2960 顶点 / 5916 面。
+      const isTop = prefix.endsWith("A");
       return {
         id: `asset-${prefix}`,
         code: prefix,
         kind: "part",
         name: `${p.region} · ${p.segment}`,
         meshUrl: `/three/${prefix}.stl`,
-        vertices: 0,
-        triangles: 0,
+        vertices: isTop ? 2888 : 2960,
+        triangles: isTop ? 5772 : 5916,
         volumeCm3: p.volume,
         sizeMm: p.size,
         angle: p.angle,
@@ -166,6 +168,17 @@ export async function seedIfEmpty() {
       ["id", "code", "kind", "name", "mesh_url", "vertices", "triangles", "volume_cm3", "size_mm", "angle", "source"],
       assets,
       (a) => [a.id, a.code, a.kind, a.name, a.meshUrl, a.vertices, a.triangles, a.volumeCm3, a.sizeMm, a.angle, a.source],
+    );
+  }
+
+  // 存量分片资产补全面数/顶点数（早期种子写 0），幂等执行。
+  for (const p of SLICE_PARTS) {
+    const prefix = p.id.split("_")[0];
+    const isTop = prefix.endsWith("A");
+    await db.query(
+      `UPDATE model_assets SET vertices = $2, triangles = $3
+       WHERE kind = 'part' AND code = $1 AND (vertices = 0 OR triangles = 0)`,
+      [prefix, isTop ? 2888 : 2960, isTop ? 5772 : 5916],
     );
   }
 

@@ -29,7 +29,7 @@ export default function AssemblyPage() {
   const { modelAssets } = useApp();
   const parts = modelAssets.filter((a) => a.kind === "part");
   const [, setStep] = useState(3);
-  const [missingOpen, setMissingOpen] = useState(true);
+  const [missingOpen, setMissingOpen] = useState(false);
   const [part, setPart] = useState("H08A");
   const [reason, setReason] = useState("运输后发现损坏");
   const [selectedId, setSelectedId] = useState<string>("H08A");

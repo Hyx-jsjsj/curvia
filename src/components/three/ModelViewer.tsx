@@ -25,15 +25,20 @@ export default function ModelViewer({ src, color = "#95b4cc", className, zUp = t
 
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    el.appendChild(renderer.domElement);
+
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(32, 1, 0.01, 10000);
     if (zUp) camera.up.set(0, 0, 1);
 
     const root = new THREE.Group();
     const hemi = new THREE.HemisphereLight(0xfffaff, 0xf3e7df, 1.48);
-    const l1 = new THREE.DirectionalLight(0xffffff, 2.3); l1.position.set(-4, -5, 7);
-    const l2 = new THREE.DirectionalLight(0xffffff, 2.0); l2.position.set(4, 3, 4);
-    const l3 = new THREE.DirectionalLight(0xffffff, 0.35); l3.position.set(1, -5, -2);
+    const l1 = new THREE.DirectionalLight(0xffffff, 2.3);
+    l1.position.set(-4, -5, 7);
+    const l2 = new THREE.DirectionalLight(0xffffff, 2.0);
+    l2.position.set(4, 3, 4);
+    const l3 = new THREE.DirectionalLight(0xffffff, 0.35);
+    l3.position.set(1, -5, -2);
     scene.add(root, hemi, l1, l2, l3);
 
     const controls = new OrbitControls(camera, renderer.domElement);
@@ -98,7 +103,6 @@ export default function ModelViewer({ src, color = "#95b4cc", className, zUp = t
         else mat?.dispose();
       });
       renderer.dispose();
-      renderer.forceContextLoss();
       if (renderer.domElement.parentElement === el) el.removeChild(renderer.domElement);
     };
   }, [src, color, zUp, onStats]);

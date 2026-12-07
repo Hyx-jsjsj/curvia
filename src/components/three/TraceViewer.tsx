@@ -55,6 +55,7 @@ export default function TraceViewer({ traceUrl, activeLayer = null, color = "#3d
 
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    el.appendChild(renderer.domElement);
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(32, 1, 0.01, 10000);
     camera.up.set(0, 0, 1);
@@ -116,7 +117,6 @@ export default function TraceViewer({ traceUrl, activeLayer = null, color = "#3d
         (l.material as THREE.Material | undefined)?.dispose();
       });
       renderer.dispose();
-      renderer.forceContextLoss();
       if (renderer.domElement.parentElement === el) el.removeChild(renderer.domElement);
     };
     // 仅初始化一次；分层高亮由下面的独立 effect 重建线段。
