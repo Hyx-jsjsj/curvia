@@ -12,11 +12,9 @@ import { toast } from "sonner";
 
 export default function CommunityPage() {
   const navigate = useNavigate();
-  const { community } = useApp();
+  const { community, favorites, toggleFavorite } = useApp();
   const [tag, setTag] = useState("推荐");
-  const [liked, setLiked] = useState<Record<string, boolean>>({});
-
-  const toggleLike = (id: string) => setLiked((p) => ({ ...p, [id]: !p[id] }));
+  const favIds = new Set(favorites.map((f) => f.modelId));
 
   const methodTone = (m: string) => (m === "混合制造" || m === "曲面制造" ? "default" : "secondary");
   const licenseBadge = (l: string) => {
@@ -76,8 +74,8 @@ export default function CommunityPage() {
             <div className="p-4">
               <div className="flex items-center justify-between">
                 <p className="font-medium">{m.name}</p>
-                <button type="button" onClick={() => toggleLike(m.id)} className="text-muted-foreground hover:text-primary">
-                  <Star className={cn("size-4", liked[m.id] && "fill-primary text-primary")} />
+                <button type="button" onClick={() => toggleFavorite(m)} className="text-muted-foreground hover:text-primary">
+                  <Star className={cn("size-4", favIds.has(m.id) && "fill-primary text-primary")} />
                 </button>
               </div>
               <p className="mt-1 text-xs text-muted-foreground">{m.author} · {m.version}</p>

@@ -20,7 +20,7 @@ const SIDE_VIEWS = [
 
 export default function ReferenceUploadPage() {
   const navigate = useNavigate();
-  const { profiles, activeProfileId, current } = useApp();
+  const { profiles, activeProfileId, current, createProject } = useApp();
   const [name, setName] = useState(current.name);
   const [desc, setDesc] = useState(current.desc);
   const [length, setLength] = useState("短发");
@@ -29,10 +29,11 @@ export default function ReferenceUploadPage() {
   const [curl, setCurl] = useState("直顺");
   const [faith, setFaith] = useState("角色还原");
   const [frontMissing, setFrontMissing] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const profile = profiles.find((p) => p.id === activeProfileId) ?? profiles[0];
 
-  const next = () => {
+  const next = async () => {
     if (!name.trim()) {
       toast.error("请填写项目名称");
       return;
@@ -41,7 +42,22 @@ export default function ReferenceUploadPage() {
       toast.error("还需上传一张正面参考图");
       return;
     }
-    navigate("/model/generating");
+    setSubmitting(true);
+    try {
+      await createProject({
+        name: name.trim(),
+        subject: profile?.name ?? "",
+        source: current.source,
+        version: current.version,
+        image: current.modelImage,
+        status: "pending",
+      });
+      navigate("/model/generating");
+    } catch {
+      toast.error("创建项目失败，请稍后重试");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -204,7 +220,7 @@ export default function ReferenceUploadPage() {
         )}
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => navigate("/dashboard")}>上一步</Button>
-          <Button onClick={next} disabled={frontMissing}>开始 AI 生成</Button>
+          <Button onClick={next} disabled={frontMissing || submitting}>{submitting ? "创建中…" : "开始 AI 生成"}</Button>
         </div>
       </div>
     </div>

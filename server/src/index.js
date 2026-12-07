@@ -27,6 +27,34 @@ const query = async (sql, params) => {
   return rows;
 };
 
+// 收藏条目（join 社区模型）→ 前端对象；GET 与写接口共用同一形态。
+const favoriteWithModel = (f) => ({
+  id: f.id,
+  userId: f.user_id ?? null,
+  modelId: f.model_id ?? "",
+  createdAt: f.created_at ?? "",
+  name: f.name ?? "",
+  author: f.author ?? "",
+  version: f.version ?? "",
+  image: f.image ?? "",
+  method: f.method ?? "",
+  license: f.license ?? "",
+  tags: parseJson(f.tags),
+  likes: Number(f.likes ?? 0),
+});
+
+// 按收藏 id 联表查出带模型信息的条目。
+const findFavoriteWithModel = async (id) => {
+  const rows = await query(
+    `SELECT f.id, f.user_id, f.model_id, f.created_at,
+        c.name, c.author, c.version, c.image, c.method, c.license, c.tags, c.likes
+       FROM favorites f LEFT JOIN community_models c ON c.id = f.model_id
+       WHERE f.id = $1 LIMIT 1`,
+    [id],
+  );
+  return rows[0] ? favoriteWithModel(rows[0]) : null;
+};
+
 // ── 商户鉴权：HMAC 自签 token（无额外依赖）。原型阶段仍按邮箱 + role 判定，
 // 不落密码哈希；token 仅作会话凭证。生产环境应替换为 JWT/会话并加密码哈希。
 const ADMIN_SECRET = process.env.ADMIN_SECRET || crypto.randomBytes(32).toString("hex");
@@ -99,20 +127,7 @@ app.get("/api/favorites", async (_req, res, next) => {
        FROM favorites f LEFT JOIN community_models c ON c.id = f.model_id
        ORDER BY f.created_at DESC`,
     );
-    res.json(rows.map((f) => ({
-      id: f.id,
-      userId: f.user_id ?? null,
-      modelId: f.model_id ?? "",
-      createdAt: f.created_at ?? "",
-      name: f.name ?? "",
-      author: f.author ?? "",
-      version: f.version ?? "",
-      image: f.image ?? "",
-      method: f.method ?? "",
-      license: f.license ?? "",
-      tags: parseJson(f.tags),
-      likes: Number(f.likes ?? 0),
-    })));
+    res.json(rows.map(favoriteWithModel));
   } catch (e) { next(e); }
 });
 
@@ -200,6 +215,120 @@ app.delete("/api/cart", async (_req, res, next) => {
   try {
     await query("DELETE FROM cart_items");
     res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+
+// ── 收藏写操作：判重后插入；取消收藏按 modelId（可选 userId）删除 ──────────────
+app.post("/api/favorites", async (req, res, next) => {
+  try {
+    const { userId, modelId } = req.body || {};
+    if (!modelId) return res.status(400).json({ error: "modelId 不能为空" });
+
+    const dup = userId
+      ? await query("SELECT * FROM favorites WHERE user_id = $1 AND model_id = $2 LIMIT 1", [userId, modelId])
+      : await query("SELECT * FROM favorites WHERE model_id = $1 LIMIT 1", [modelId]);
+    if (dup.length) return res.status(200).json(await findFavoriteWithModel(dup[0].id));
+
+    const id = `fav-${Date.now()}`;
+    await query("INSERT INTO favorites (id, user_id, model_id) VALUES ($1, $2, $3)", [id, userId || null, modelId]);
+    res.status(201).json(await findFavoriteWithModel(id));
+  } catch (e) { next(e); }
+});
+
+app.delete("/api/favorites/:modelId", async (req, res, next) => {
+  try {
+    const { userId } = req.body || {};
+    let sql = "DELETE FROM favorites WHERE model_id = $1";
+    const params = [req.params.modelId];
+    if (userId) { sql += " AND user_id = $2"; params.push(userId); }
+    const removed = await query(sql + " RETURNING id", params);
+    res.json({ ok: true, removed: removed.length });
+  } catch (e) { next(e); }
+});
+
+// ── 新建头型档案 ────────────────────────────────────────────────────────────
+app.post("/api/profiles", async (req, res, next) => {
+  try {
+    const c = req.body || {};
+    if (!c.name || !String(c.name).trim()) return res.status(400).json({ error: "name 不能为空" });
+    const source = c.source === "standard" ? "standard" : "personal";
+    const scan = c.scan === "saved" ? "saved" : "pending";
+    const id = `p-${Date.now()}`;
+    await query(
+      `INSERT INTO profiles
+        (id, user_id, name, email, head_circumference, photo, scan, photos_count, source)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+      [id, c.userId || null, c.name, c.email ?? "", c.headCircumference ?? "", c.photo ?? "", scan, c.photosCount ?? 0, source],
+    );
+    const rows = await query("SELECT * FROM profiles WHERE id = $1 LIMIT 1", [id]);
+    res.status(201).json(mapProfile(rows[0]));
+  } catch (e) { next(e); }
+});
+
+// ── 结算下单：可传 items（购物车项聚合）或直接字段；下单后清空购物车 ──────────
+app.post("/api/orders", async (req, res, next) => {
+  try {
+    const c = req.body || {};
+    const items = Array.isArray(c.items) ? c.items : [];
+    const first = items[0] || {};
+    const projectName = c.projectName || first.projectName || "未命名项目";
+    const amount = c.amount ?? items.reduce((s, i) => s + Number(i.price || 0) * Number(i.count || 1), 0);
+    const id = `ord-${Date.now()}`;
+    const cloudTask = `CLD-${String(Date.now()).slice(-6)}`;
+    await query(
+      `INSERT INTO orders
+        (id, user_id, cloud_task, project_name, subject, head_circumference, amount,
+         material, slice_label, version, status, stage, image, eta)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`,
+      [
+        id, c.userId || null, cloudTask, projectName,
+        c.subject ?? first.subject ?? "", c.headCircumference ?? first.headCircumference ?? "",
+        amount, c.material ?? first.material ?? "", c.slice ?? first.slice ?? "", c.version ?? first.version ?? "",
+        "submitted", 0, c.image ?? first.image ?? "", c.eta ?? first.eta ?? "",
+      ],
+    );
+    await query("DELETE FROM cart_items");
+    const rows = await query("SELECT * FROM orders WHERE id = $1 LIMIT 1", [id]);
+    res.status(201).json(mapOrder(rows[0]));
+  } catch (e) { next(e); }
+});
+
+// ── 新建项目 ────────────────────────────────────────────────────────────────
+app.post("/api/projects", async (req, res, next) => {
+  try {
+    const c = req.body || {};
+    if (!c.name || !String(c.name).trim()) return res.status(400).json({ error: "name 不能为空" });
+    const id = `prj-${Date.now()}`;
+    const updatedAt = new Date().toISOString();
+    await query(
+      `INSERT INTO projects
+        (id, user_id, name, subject, status, source, updated_at, image, version)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+      [id, c.userId || null, c.name, c.subject ?? "", c.status ?? "draft", c.source ?? "", updatedAt, c.image ?? "", c.version ?? ""],
+    );
+    const rows = await query("SELECT * FROM projects WHERE id = $1 LIMIT 1", [id]);
+    res.status(201).json(mapProject(rows[0]));
+  } catch (e) { next(e); }
+});
+
+// ── 发布到社区模型 ──────────────────────────────────────────────────────────
+app.post("/api/community", async (req, res, next) => {
+  try {
+    const c = req.body || {};
+    if (!c.name || !String(c.name).trim()) return res.status(400).json({ error: "name 不能为空" });
+    const id = `m-${Date.now()}`;
+    const tags = JSON.stringify(Array.isArray(c.tags) ? c.tags : []);
+    await query(
+      `INSERT INTO community_models
+        (id, user_id, name, author, version, image, method, license, tags, likes)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+      [
+        id, c.userId || null, c.name, c.author ?? "匿名", c.version ?? "v1.0", c.image ?? "",
+        c.method ?? "混合制造", c.license ?? "许可待确认", tags, 0,
+      ],
+    );
+    const rows = await query("SELECT * FROM community_models WHERE id = $1 LIMIT 1", [id]);
+    res.status(201).json(mapCommunity(rows[0]));
   } catch (e) { next(e); }
 });
 

@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { CheckCircle2, Circle } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { useApp } from "@/context/useApp";
 
 const STEPS = [
   { title: "模型文件与单位", desc: "STL / OBJ / 3MF", state: "done" },
@@ -16,10 +17,50 @@ const STEPS = [
   { title: "发布前预览", desc: "待完成", state: "todo" },
 ];
 
+const LICENSE_MAP: Record<string, string> = {
+  personal: "许可可确认",
+  unknown: "许可待确认",
+  choose: "许可待确认",
+};
+
 export default function PublishPage() {
   const navigate = useNavigate();
+  const { publishModel, account, current } = useApp();
+  const [name, setName] = useState(current.name);
+  const [version, setVersion] = useState("v1.0");
+  const [license, setLicense] = useState("choose");
+  const [source, setSource] = useState("WIG-012 v1.2");
+  const [desc, setDesc] = useState("独立发束与接口记录。");
   const [agreed, setAgreed] = useState(false);
   const [rejectedOpen, setRejectedOpen] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+
+  const submit = async () => {
+    if (!name.trim()) {
+      toast.error("请填写作品名称");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await publishModel({
+        name: name.trim(),
+        author: account?.name ?? "匿名",
+        version,
+        license: LICENSE_MAP[license] ?? "许可待确认",
+        image: current.modelImage,
+        method: "混合制造",
+        tags: [],
+        source,
+        desc,
+      });
+      toast.success("已提交审核");
+      navigate("/community");
+    } catch {
+      toast.error("提交失败，请稍后重试");
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 p-8">
@@ -49,12 +90,16 @@ export default function PublishPage() {
         <Panel title="版本、许可与来源">
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
+              <Label>作品名称 *</Label>
+              <Input value={name} onChange={(e) => setName(e.target.value)} />
+            </div>
+            <div className="space-y-1.5">
               <Label>发布版本 *</Label>
-              <Input defaultValue="v1.0" />
+              <Input value={version} onChange={(e) => setVersion(e.target.value)} />
             </div>
             <div className="space-y-1.5">
               <Label>许可条款</Label>
-              <Select defaultValue="choose">
+              <Select value={license} onValueChange={setLicense}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="choose">选择许可</SelectItem>
@@ -65,22 +110,12 @@ export default function PublishPage() {
             </div>
             <div className="space-y-1.5">
               <Label>原始模型来源 *</Label>
-              <Input defaultValue="WIG-012 v1.2" />
-            </div>
-            <div className="space-y-1.5">
-              <Label>发布范围</Label>
-              <Select defaultValue="public">
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="public">公开展示</SelectItem>
-                  <SelectItem value="private">仅自己可见</SelectItem>
-                </SelectContent>
-              </Select>
+              <Input value={source} onChange={(e) => setSource(e.target.value)} />
             </div>
           </div>
           <div className="mt-3 space-y-1.5">
             <Label>版本说明</Label>
-            <Textarea defaultValue="独立发束与接口记录。" />
+            <Textarea value={desc} onChange={(e) => setDesc(e.target.value)} rows={3} />
           </div>
 
           <div className="mt-4 rounded-lg border border-dashed border-border bg-accent/20 p-4 text-center">
@@ -117,7 +152,7 @@ export default function PublishPage() {
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => toast.success("草稿已保存")}>保存草稿</Button>
           <Button variant="outline" onClick={() => navigate("/community")}>预览公开包</Button>
-          <Button disabled={!agreed} onClick={() => toast.success("已提交审核")}>提交审核</Button>
+          <Button disabled={!agreed || submitting} onClick={submit}>{submitting ? "提交中…" : "提交审核"}</Button>
         </div>
       </div>
 

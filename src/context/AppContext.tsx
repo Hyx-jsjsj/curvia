@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, type ReactNode } from "react";
-import { AppContext, type IAccount } from "@/context/AppContext";
+import { AppContext, type IAccount, type Favoriteable } from "@/context/AppContext";
 import { store } from "@/lib/store";
 import { api } from "@/lib/api";
 import {
@@ -71,11 +71,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const login = useCallback((name: string, email: string) => {
-    const a = { name, email };
-    setAccount(a);
-    store.set("account", a);
-    // 简化登录：尽力落库，失败不阻断本地会话。
-    api.login(name, email).catch(() => {});
+    // 简化登录：尽力落库并取回后端用户 id，失败则保留本地会话。
+    api.login(name, email)
+      .then((u) => {
+        const a = { id: u.id, name: u.name || name, email: u.email || email };
+        setAccount(a);
+        store.set("account", a);
+      })
+      .catch(() => {
+        const a = { name, email };
+        setAccount(a);
+        store.set("account", a);
+      });
   }, []);
 
   const logout = useCallback(() => {
@@ -114,6 +121,57 @@ export function AppProvider({ children }: { children: ReactNode }) {
     api.clearCart().catch(() => {});
   }, []);
 
+  const toggleFavorite = useCallback((model: Favoriteable) => {
+    const existed = favorites.some((f) => f.modelId === model.id);
+    if (existed) {
+      setFavorites((prev) => prev.filter((f) => f.modelId !== model.id));
+      api.favoriteRemove(model.id, account?.id).catch(() => {});
+    } else {
+      const fav: IFavoriteModel = {
+        id: `fav-local-${Date.now()}`,
+        userId: account?.id ?? null,
+        modelId: model.id,
+        createdAt: new Date().toISOString(),
+        name: model.name,
+        author: model.author,
+        version: model.version,
+        image: model.image,
+        method: model.method,
+        license: model.license,
+        tags: model.tags,
+        likes: model.likes,
+      };
+      setFavorites((prev) => [fav, ...prev]);
+      api.favoriteAdd(model.id, account?.id).catch(() => {});
+    }
+  }, [account?.id, favorites]);
+
+  const addProfile = useCallback(async (payload: { name: string; source?: string; headCircumference?: string; email?: string }) => {
+    const created = await api.createProfile({ ...payload, userId: account?.id ?? null }) as IProfile;
+    setProfiles((prev) => [created, ...prev]);
+    return created;
+  }, [account?.id]);
+
+  const submitOrder = useCallback(async (payload: unknown) => {
+    const created = await api.createOrder({ ...(payload as Record<string, unknown>), userId: account?.id ?? null }) as IOrder;
+    setOrder(created);
+    setCart([]);
+    store.set("cart", []);
+    return created;
+  }, [account?.id]);
+
+  const createProject = useCallback(async (payload: unknown) => {
+    const created = await api.createProject({ ...(payload as Record<string, unknown>), userId: account?.id ?? null }) as IProject;
+    setProjects((prev) => [created, ...prev]);
+    return created;
+  }, [account?.id]);
+
+  const publishModel = useCallback(async (payload: unknown) => {
+    const created = await api.publishModel({ ...(payload as Record<string, unknown>), userId: account?.id ?? null }) as ICommunityModel;
+    setCommunity((prev) => [created, ...prev]);
+    return created;
+  }, [account?.id]);
+
   return (
     <AppContext.Provider
       value={{
@@ -141,6 +199,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
         addToCart,
         removeCartItem,
         clearCart,
+        toggleFavorite,
+        addProfile,
+        submitOrder,
+        createProject,
+        publishModel,
       }}
     >
       {children}

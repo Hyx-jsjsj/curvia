@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { PageHeader, Image, Panel } from "@/components/ui/page";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useApp } from "@/context/useApp";
+import type { Favoriteable } from "@/context/AppContext";
 import { cn } from "@/lib/utils";
 import { Search, Star } from "lucide-react";
 import { toast } from "sonner";
@@ -13,9 +14,8 @@ const TABS = ["收藏", "浏览历史", "已使用"];
 
 export default function FavoritesPage() {
   const navigate = useNavigate();
-  const { community, favorites } = useApp();
+  const { community, favorites, toggleFavorite } = useApp();
   const [tab, setTab] = useState("已使用");
-  const [liked, setLiked] = useState<Record<string, boolean>>({});
 
   // 「已使用」当前无对应后端记录，保留演示快照；收藏与浏览历史均来自后端。
   const USED = [
@@ -24,11 +24,19 @@ export default function FavoritesPage() {
     { id: "WIG-020", name: "夜色长卷发", image: community[2]?.image ?? "", project: "夜色长卷发", used: "v1.1", latest: "作品已下架", status: "保留来源记录", tone: "secondary" as const, action: "查看项目快照" },
   ];
 
-  const cards = (tab === "收藏"
-    ? favorites.map((f) => ({ id: f.modelId || f.id, name: f.name, author: f.author, version: f.version, image: f.image, likes: f.likes }))
-    : community.map((m) => ({ id: m.id, name: m.name, author: m.author, version: m.version, image: m.image, likes: m.likes })));
-
-  const toggleLike = (id: string) => setLiked((p) => ({ ...p, [id]: !p[id] }));
+  const favIds = new Set(favorites.map((f) => f.modelId));
+  const favModels: Favoriteable[] = favorites.map((f) => ({
+    id: f.modelId,
+    name: f.name,
+    author: f.author,
+    version: f.version,
+    image: f.image,
+    method: f.method,
+    license: f.license,
+    tags: f.tags,
+    likes: f.likes,
+  }));
+  const cards: Favoriteable[] = tab === "收藏" ? favModels : community;
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 p-8">
@@ -96,22 +104,29 @@ export default function FavoritesPage() {
           </Panel>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {cards.map((m) => (
-              <Panel key={m.id} className="hover-elevate">
-                <Image src={m.image} alt={m.name} className="h-36 w-full rounded-lg object-cover" />
-                <div className="mt-3 flex items-center justify-between">
-                  <p className="font-medium">{m.name}</p>
-                  <button type="button" onClick={() => toggleLike(m.id)} className="text-muted-foreground hover:text-primary">
-                    <Star className={cn("size-4", liked[m.id] && "fill-primary text-primary")} />
-                  </button>
-                </div>
-                <p className="text-xs text-muted-foreground">{m.author} · {m.version}</p>
-                <div className="mt-3 flex gap-2">
-                  <Button size="sm" variant="outline" onClick={() => navigate(`/community/${m.id}`)}>查看</Button>
-                  <Button size="sm" variant="ghost" className="text-destructive" onClick={() => toast.info("已取消收藏（可撤销）")}>取消收藏</Button>
-                </div>
-              </Panel>
-            ))}
+            {cards.map((m) => {
+              const fav = favIds.has(m.id);
+              return (
+                <Panel key={m.id} className="hover-elevate">
+                  <Image src={m.image} alt={m.name} className="h-36 w-full rounded-lg object-cover" />
+                  <div className="mt-3 flex items-center justify-between">
+                    <p className="font-medium">{m.name}</p>
+                    <button type="button" onClick={() => toggleFavorite(m)} className="text-muted-foreground hover:text-primary">
+                      <Star className={cn("size-4", fav && "fill-primary text-primary")} />
+                    </button>
+                  </div>
+                  <p className="text-xs text-muted-foreground">{m.author} · {m.version}</p>
+                  <div className="mt-3 flex gap-2">
+                    <Button size="sm" variant="outline" onClick={() => navigate(`/community/${m.id}`)}>查看</Button>
+                    {fav ? (
+                      <Button size="sm" variant="ghost" className="text-destructive" onClick={() => toggleFavorite(m)}>取消收藏</Button>
+                    ) : (
+                      <Button size="sm" variant="ghost" onClick={() => toggleFavorite(m)}>收藏</Button>
+                    )}
+                  </div>
+                </Panel>
+              );
+            })}
           </div>
         )
       )}

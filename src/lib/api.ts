@@ -41,6 +41,16 @@ export const api = {
   addCart: (item: unknown) => request("/cart", { method: "POST", body: JSON.stringify(item) }),
   removeCart: (id: string) => request(`/cart/${id}`, { method: "DELETE" }),
   clearCart: () => request("/cart", { method: "DELETE" }),
+
+  // 收藏 / 档案 / 订单 / 项目 / 社区发布
+  favoriteAdd: (modelId: string, userId?: string) =>
+    request("/favorites", { method: "POST", body: JSON.stringify({ userId: userId ?? null, modelId }) }),
+  favoriteRemove: (modelId: string, userId?: string) =>
+    request(`/favorites/${modelId}`, { method: "DELETE", body: JSON.stringify({ userId: userId ?? null }) }),
+  createProfile: (payload: unknown) => request("/profiles", { method: "POST", body: JSON.stringify(payload) }),
+  createOrder: (payload: unknown) => request("/orders", { method: "POST", body: JSON.stringify(payload) }),
+  createProject: (payload: unknown) => request("/projects", { method: "POST", body: JSON.stringify(payload) }),
+  publishModel: (payload: unknown) => request("/community", { method: "POST", body: JSON.stringify(payload) }),
 };
 
 export { API_BASE };

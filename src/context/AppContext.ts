@@ -3,8 +3,22 @@ import type { ICartItem, IOrder, IProfile, IProject, ICommunityModel, IRisk, IFa
 import type { IDevice, ITaskRow, ICurrent, ISlicePart, ITrialPart, ISurfaceRule } from "@/data/mock";
 
 interface IAccount {
+  id?: string;
   name: string;
   email: string;
+}
+
+/** 可收藏对象的最小结构，兼容社区模型与收藏条目。 */
+export interface Favoriteable {
+  id: string;
+  name: string;
+  author: string;
+  version: string;
+  image: string;
+  method: string;
+  license: string;
+  tags: string[];
+  likes: number;
 }
 
 export interface AppContextValue {
@@ -33,6 +47,11 @@ export interface AppContextValue {
   addToCart: (item: ICartItem) => void;
   removeCartItem: (id: string) => void;
   clearCart: () => void;
+  toggleFavorite: (model: Favoriteable) => void;
+  addProfile: (payload: { name: string; source?: string; headCircumference?: string; email?: string }) => Promise<IProfile>;
+  submitOrder: (payload: unknown) => Promise<IOrder>;
+  createProject: (payload: unknown) => Promise<IProject>;
+  publishModel: (payload: unknown) => Promise<ICommunityModel>;
 }
 
 export const AppContext = createContext<AppContextValue | null>(null);

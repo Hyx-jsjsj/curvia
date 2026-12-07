@@ -7,27 +7,38 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { Upload, FileBox } from "lucide-react";
+import { useApp } from "@/context/useApp";
 import { toast } from "sonner";
 
 export default function ImportModelPage() {
   const navigate = useNavigate();
+  const { createProject } = useApp();
   const [open, setOpen] = useState(false);
   const [unit, setUnit] = useState("");
   const [unitError, setUnitError] = useState(false);
   const [checked, setChecked] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const pick = () => {
     setOpen(true);
   };
 
-  const confirmImport = () => {
+  const confirmImport = async () => {
     if (!unit) {
       setUnitError(true);
       return;
     }
-    setOpen(false);
-    setChecked(true);
-    toast.success("模型已导入，单位与网格记录在项目中（示例）");
+    setSubmitting(true);
+    try {
+      await createProject({ name: "导入模型 · capsule.obj", source: "本地导入", version: "草稿", status: "draft" });
+      setOpen(false);
+      setChecked(true);
+      toast.success("模型已导入，单位与网格记录在项目中");
+    } catch {
+      toast.error("创建项目失败，请稍后重试");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -101,7 +112,7 @@ export default function ImportModelPage() {
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>返回入口</Button>
             <Button variant="outline" onClick={() => { setOpen(false); navigate("/model/preview"); }}>只读预览</Button>
-            <Button onClick={confirmImport}>确认导入</Button>
+            <Button disabled={submitting} onClick={confirmImport}>{submitting ? "导入中…" : "确认导入"}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

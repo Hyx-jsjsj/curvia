@@ -12,11 +12,11 @@ import { toast } from "sonner";
 export default function CommunityDetailPage() {
   const navigate = useNavigate();
   const { id } = useParams();
-  const { community } = useApp();
+  const { community, favorites, toggleFavorite } = useApp();
   const model = community.find((m) => m.id === id) ?? community[0];
-  const [liked, setLiked] = useState(false);
   const [tab, setTab] = useState("成品图");
   const [licenseBlocked, setLicenseBlocked] = useState(true);
+  const fav = favorites.some((f) => f.modelId === model.id);
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 p-8">
@@ -72,8 +72,8 @@ export default function CommunityDetailPage() {
             </div>
             <div className="mt-4 flex gap-2">
               <Button onClick={() => setLicenseBlocked(true)}>使用此模型</Button>
-              <Button variant="outline" onClick={() => setLiked((l) => !l)}>
-                <Star className={cnStar(liked)} /> 收藏
+              <Button variant="outline" onClick={() => toggleFavorite(model)}>
+                <Star className={cnStar(fav)} /> {fav ? "已收藏" : "收藏"}
               </Button>
             </div>
           </Panel>

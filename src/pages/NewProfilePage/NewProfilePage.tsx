@@ -7,22 +7,37 @@ import { Panel, PageHeader } from "@/components/ui/page";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
+import { useApp } from "@/context/useApp";
 import { toast } from "sonner";
 
 export default function NewProfilePage() {
   const navigate = useNavigate();
+  const { addProfile } = useApp();
   const [name, setName] = useState("");
   const [source, setSource] = useState("scan");
   const [head, setHead] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  const onSubmit = (e: FormEvent) => {
+  const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!name.trim()) {
       toast.error("请填写姓名或昵称");
       return;
     }
-    toast.success("头型档案已添加（示例数据）");
-    navigate("/profiles");
+    setSubmitting(true);
+    try {
+      await addProfile({
+        name: name.trim(),
+        source: source === "standard" ? "standard" : "personal",
+        headCircumference: head.trim(),
+      });
+      toast.success("头型档案已保存");
+      navigate("/profiles");
+    } catch {
+      toast.error("保存失败，请稍后重试");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -56,7 +71,7 @@ export default function NewProfilePage() {
             尺寸推定模型不等同真实扫描；公开分享包默认排除个人扫描与尺寸。
           </div>
           <div className="flex gap-2">
-            <Button type="submit">保存档案</Button>
+            <Button type="submit" disabled={submitting}>{submitting ? "保存中…" : "保存档案"}</Button>
             <Button type="button" variant="outline" onClick={() => navigate("/profiles")}>取消</Button>
           </div>
         </Panel>

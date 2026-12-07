@@ -23,8 +23,31 @@ const LINE_ITEMS = [
 
 export default function CartPage() {
   const navigate = useNavigate();
-  const { order } = useApp();
+  const { order, cart, current, submitOrder } = useApp();
   const [stage, setStage] = useState<"auth" | "success" | "expired" | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  const confirmPay = async () => {
+    setSubmitting(true);
+    try {
+      await submitOrder({
+        items: cart,
+        projectName: current.name,
+        subject: current.subject,
+        headCircumference: current.headCircumference,
+        material: current.material,
+        slice: current.slice,
+        version: current.version,
+        image: current.modelImage,
+        eta: current.eta,
+      });
+      setStage("success");
+    } catch {
+      toast.error("下单失败，请稍后重试");
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 p-8">
@@ -121,7 +144,7 @@ export default function CartPage() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setStage(null)}>取消</Button>
-            <Button onClick={() => setStage("success")}>打开支付平台</Button>
+            <Button disabled={submitting} onClick={confirmPay}>{submitting ? "处理中…" : "打开支付平台"}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
