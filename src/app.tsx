@@ -34,6 +34,7 @@ import ToolingPage from "@/pages/plan/ToolingPage";
 import AnalysisPage from "@/pages/plan/AnalysisPage";
 import ExperimentPage from "@/pages/plan/ExperimentPage";
 import SliceParamsPage from "@/pages/slice/SliceParamsPage";
+import SliceOverviewPage from "@/pages/slice/SliceOverviewPage";
 import SliceComputePage from "@/pages/slice/SliceComputePage";
 import SlicePreviewPage from "@/pages/slice/SlicePreviewPage";
 import PrecheckPage from "@/pages/slice/PrecheckPage";
@@ -97,6 +98,7 @@ export default function App() {
             <Route path="plan/experiment" element={<ExperimentPage />} />
 
             {/* B 切片 */}
+            <Route path="slice" element={<SliceOverviewPage />} />
             <Route path="slice/params" element={<SliceParamsPage />} />
             <Route path="slice/compute" element={<SliceComputePage />} />
             <Route path="slice/preview" element={<SlicePreviewPage />} />

@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { WorkspaceShell, WorkspacePanel } from "@/components/WorkspaceShell";
 import { Viewport, InfoRow } from "@/components/ui/page";
-import { asset } from "@/data/mock";
+import { useApp } from "@/context/useApp";
+import { asset, type RiskVerdict } from "@/data/mock";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
@@ -16,26 +17,32 @@ const ROUTE: Record<string, string> = {
   切片预览: "/slice/preview", 最终预检: "/slice/precheck", 文件导出: "/slice/export",
 };
 
-const TONE: Record<string, "destructive" | "warning" | "success" | "outline"> = {
-  "未验证·阻断": "destructive", "需调整": "warning", "当前规则通过": "success", "不适用": "outline",
+const TONE: Record<RiskVerdict, "destructive" | "warning" | "success" | "outline" | "secondary"> = {
+  "未验证·阻断": "destructive",
+  "需调整": "warning",
+  "当前规则通过": "success",
+  "不适用": "outline",
+  "已过期": "secondary",
+  "未计算": "secondary",
 };
-
-const ROWS = [
-  { id: "R-03", part: "H06B / 曲面工序", check: "喷头与夹具几何", reason: "缺少已核验喷头几何", verdict: "未验证·阻断", action: "定位与补资料" },
-  { id: "R-07", part: "H01B / 曲面工序", check: "装夹与坐标", reason: "当前校准未录入", verdict: "需调整", action: "打开设备校准" },
-  { id: "R-08", part: "H01A / 曲面工序", check: "路径连续性", reason: "与 SL-v06 版本一致", verdict: "当前规则通过", action: "查看依据" },
-  { id: "R-09", part: "H08A / 曲面工序", check: "连接与版本", reason: "分片编号与任务一致", verdict: "当前规则通过", action: "查看连接" },
-  { id: "R-11", part: "T01 / 平面工序", check: "曲面对齐", reason: "试片平面工序，使用标准平台", verdict: "不适用", action: "查看原因" },
-];
 
 const FILTERS = ["全部", "阻断项", "未验证", "按零件筛选"];
 
 export default function PrecheckPage() {
   const navigate = useNavigate();
+  const { risks } = useApp();
   const [mode, setMode] = useState<"智能模式" | "专业模式">("专业模式");
   const [active, setActive] = useState("最终预检");
   const [filter, setFilter] = useState("全部");
-  const blocked = ROWS.filter((r) => r.verdict === "未验证·阻断").length;
+
+  const blocked = risks.filter((r) => r.verdict === "未验证·阻断").length;
+  const visible = risks.filter((r) => {
+    if (filter === "阻断项") return r.verdict === "未验证·阻断";
+    if (filter === "未验证") return r.verdict === "未验证·阻断" || r.verdict === "需调整";
+    return true;
+  });
+  const blocker = risks.find((r) => r.verdict === "未验证·阻断");
+  const adjuster = risks.find((r) => r.verdict === "需调整");
 
   return (
     <WorkspaceShell
@@ -56,14 +63,22 @@ export default function PrecheckPage() {
               <InfoRow label="切片版本" value="SL-v06" />
             </div>
             <p className="mt-3 mb-2 text-xs font-medium text-muted-foreground">当前风险</p>
-            <div className="rounded-lg border border-border bg-secondary p-3 text-sm">
-              <p className="font-medium text-foreground">R-03 · 喷头间隙未验证</p>
-              <p className="mt-1 text-muted-foreground">缺少喷头与夹具几何。须补充数据并重新检查。</p>
-            </div>
-            <div className="mt-2 rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm">
-              <p className="font-medium text-warning">R-07 · 实物校准未完成</p>
-              <p className="mt-1 text-muted-foreground">连接设备并完成基底坐标校准。</p>
-            </div>
+            {blocker ? (
+              <div className="rounded-lg border border-border bg-secondary p-3 text-sm">
+                <p className="font-medium text-foreground">{blocker.id} · {blocker.check}</p>
+                <p className="mt-1 text-muted-foreground">{blocker.reason}</p>
+              </div>
+            ) : (
+              <div className="rounded-lg border border-success/30 bg-success/10 p-3 text-sm">
+                <p className="font-medium text-success">未发现阻断项</p>
+              </div>
+            )}
+            {adjuster && (
+              <div className="mt-2 rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm">
+                <p className="font-medium text-warning">{adjuster.id} · {adjuster.check}</p>
+                <p className="mt-1 text-muted-foreground">{adjuster.reason}</p>
+              </div>
+            )}
             <button type="button" className="mt-3 text-sm text-primary hover:underline" onClick={() => navigate("/plan/partition")}>
               比较调整方向与拆分建议
             </button>
@@ -73,7 +88,9 @@ export default function PrecheckPage() {
     >
       <div className="flex h-full flex-col gap-4">
         <Viewport image={asset("model-blue.png")} label="预检视窗" className="flex-1">
-          <span className="absolute left-3 top-3 rounded-md border border-border bg-card/90 px-2 py-1 text-xs">风险定位 · R-03 · H06B</span>
+          <span className="absolute left-3 top-3 rounded-md border border-border bg-card/90 px-2 py-1 text-xs">
+            {blocker ? `风险定位 · ${blocker.id} · ${blocker.part}` : "预检通过"}
+          </span>
         </Viewport>
         <div className="rounded-xl border border-card-border bg-card p-4">
           <div className="mb-3 flex items-center justify-between">
@@ -82,7 +99,7 @@ export default function PrecheckPage() {
               {FILTERS.map((f) => (
                 <button key={f} type="button" onClick={() => setFilter(f)}
                   className={cn("rounded-md border px-2.5 py-1 text-xs", filter === f ? "border-primary bg-accent text-accent-foreground" : "border-border text-muted-foreground")}>{f}</button>
-              ))}
+                ))}
             </div>
           </div>
           <Table>
@@ -97,16 +114,25 @@ export default function PrecheckPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {ROWS.map((r) => (
+              {visible.map((r) => (
                 <TableRow key={r.id}>
                   <TableCell className="font-medium">{r.id}</TableCell>
                   <TableCell>{r.part}</TableCell>
                   <TableCell>{r.check}</TableCell>
                   <TableCell className="text-muted-foreground">{r.reason}</TableCell>
                   <TableCell><Badge variant={TONE[r.verdict]}>{r.verdict}</Badge></TableCell>
-                  <TableCell><button type="button" className="text-primary hover:underline" onClick={() => navigate("/plan/analysis")}>{r.action}</button></TableCell>
+                  <TableCell>
+                    {r.fix === "—" ? <span className="text-muted-foreground">—</span> : (
+                      <button type="button" className="text-primary hover:underline" onClick={() => navigate("/plan/analysis")}>{r.fix}</button>
+                    )}
+                  </TableCell>
                 </TableRow>
               ))}
+              {visible.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={6} className="text-center text-muted-foreground">当前筛选下无风险项</TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
         </div>
