@@ -50,6 +50,7 @@ import OrdersPage from "@/pages/OrdersPage";
 import AssemblyPage from "@/pages/AssemblyPage";
 import RepairPage from "@/pages/RepairPage";
 import ArchivePage from "@/pages/ArchivePage";
+import MakeOverviewPage from "@/pages/make/MakeOverviewPage";
 
 // 工作空间 D
 import CommunityPage from "@/pages/CommunityPage";
@@ -106,6 +107,7 @@ export default function App() {
             <Route path="slice/export" element={<ExportPage />} />
 
             {/* C 制造管理 */}
+            <Route path="make" element={<MakeOverviewPage />} />
             <Route path="devices" element={<DevicesPage />} />
             <Route path="monitor" element={<MonitorPage />} />
             <Route path="orders" element={<OrdersPage />} />
